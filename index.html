@@ -1,0 +1,4311 @@
+<!doctype html>
+<html lang="da">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SporCentral — Jernbane- &amp; Algoritmespil</title>
+    <meta
+      name="description"
+      content="Et 2D-programmeringsspil med tog- og logistiktema i Google Blockly på dansk. Træn loops, betingelser, sensorer, godshåndtering og funktioner."
+    />
+    <meta property="og:title" content="SporCentral — Jernbane- &amp; Algoritmespil" />
+    <meta
+      property="og:description"
+      content="Styr tog og logistik gennem 5 algoritmiske strækninger i en moderne dansk jernbane-kontrolcentral."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Typografi (med sikre system-fallbacks hvis offline) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Google Blockly (nyeste stabile version inkl. JavaScript-generator og dansk sprogpakke) -->
+    <script src="https://unpkg.com/blockly/blockly.min.js"></script>
+    <script src="https://unpkg.com/blockly/msg/da.js"></script>
+
+    <style>
+      :root {
+        --bg-app: #12161f;
+        --bg-surface: #1a202d;
+        --bg-subtle: #222a3a;
+        --bg-elevated: #283144;
+        --border-hairline: #2b3548;
+        --border-strong: #3b4861;
+        --text-primary: #f1f5f9;
+        --text-secondary: #a8b4c8;
+        --text-muted: #7c8aa3;
+
+        --accent-blue: #3b82f6;
+        --accent-blue-hover: #2563eb;
+        --accent-teal: #14b8a6;
+        --accent-amber: #f59e0b;
+        --accent-emerald: #10b981;
+        --accent-crimson: #ef4444;
+        --accent-cyan: #06b6d4;
+        --accent-purple: #8b5cf6;
+
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+
+        --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        font-family: var(--font-sans);
+        color: var(--text-primary);
+        background: var(--bg-app);
+        letter-spacing: 0.008em;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Split-screen hovedlayout: 55% Blockly (venstre) / 45% Kontrolcentral (højre) */
+      .app-shell {
+        display: flex;
+        width: 100%;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      /* Venstre side: Blockly-arbejdsområde (55%) */
+      .editor-pane {
+        flex: 0 0 55%;
+        width: 55%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-surface);
+        border-right: 1px solid var(--border-hairline);
+        min-width: 0;
+      }
+
+      .editor-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 18px;
+        border-bottom: 1px solid var(--border-hairline);
+        background: var(--bg-surface);
+        flex-shrink: 0;
+      }
+
+      .brand-lockup {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .brand-mark {
+        width: 28px;
+        height: 28px;
+        flex-shrink: 0;
+      }
+
+      .brand-title {
+        margin: 0;
+        font-size: 16.5px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+
+      .editor-bar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .text-action-btn {
+        appearance: none;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-subtle);
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 6px 11px;
+        min-height: 34px;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+      }
+
+      .text-action-btn svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+
+      .text-action-btn svg[hidden] {
+        display: none;
+      }
+
+      .text-action-btn:hover:not(:disabled) {
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+        border-color: #4f607d;
+      }
+
+      .text-action-btn[aria-pressed='true'] {
+        border-color: var(--accent-amber);
+        color: #fde68a;
+      }
+
+      .text-action-btn:focus-visible {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: 2px;
+      }
+
+      .text-action-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .blockly-host {
+        position: relative;
+        flex: 1 1 auto;
+        width: 100%;
+        min-height: 0;
+      }
+
+      #blocklyDiv {
+        position: absolute;
+        inset: 0;
+      }
+
+      .cdn-error {
+        padding: 28px;
+        color: #fca5a5;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      /* Blockly mørk kontrolcentral-værktøjskasse (v13 klasser) */
+      .blocklyToolbox,
+      .blocklyToolboxDiv {
+        border-right: 1px solid var(--border-hairline) !important;
+        padding: 8px 4px !important;
+        background: var(--bg-surface) !important;
+      }
+
+      .blocklyToolboxCategory {
+        margin: 4px 2px !important;
+        cursor: pointer;
+      }
+
+      .blocklyToolboxCategory .blocklyToolboxCategoryLabel {
+        font-family: var(--font-sans) !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+        padding: 0 10px 0 6px !important;
+        color: #e2e8f0 !important;
+      }
+
+      .blocklySvg {
+        background-color: #141923 !important;
+      }
+
+      .blocklyScrollbarHandle {
+        fill: #334155 !important;
+      }
+
+      /* Højre side: Jernbane-sporkort, rutevælger og styring (45%) */
+      .stage-pane {
+        flex: 0 0 45%;
+        width: 45%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: 15px 20px;
+        gap: 12px;
+        background: var(--bg-app);
+        overflow-y: auto;
+        min-width: 0;
+      }
+
+      /* Kapitel- og rutevælger (grupperet efter chapter — skalerer automatisk til 20+ baner) */
+      .level-selector {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .chapter-tabs {
+        display: flex;
+        align-items: stretch;
+        gap: 4px;
+        padding: 4px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        overflow-x: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-strong) transparent;
+      }
+
+      .chapter-tab {
+        appearance: none;
+        flex: 1 0 auto;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 10px;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+      }
+
+      .chapter-tab:hover {
+        color: var(--text-primary);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .chapter-tab[aria-selected='true'] {
+        background: var(--bg-elevated);
+        color: #ffffff;
+        border-color: var(--accent-blue);
+      }
+
+      .chapter-tab:focus-visible {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: 2px;
+      }
+
+      .chapter-progress {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-muted);
+      }
+
+      .chapter-tab[aria-selected='true'] .chapter-progress {
+        color: #93c5fd;
+      }
+
+      .chapter-tab[data-complete='true'] .chapter-progress {
+        color: #34d399;
+      }
+
+      .level-tabs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+        gap: 4px;
+        padding: 4px;
+        background: #151b26;
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+      }
+
+      .level-tab {
+        appearance: none;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 7px 8px;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+      }
+
+      .level-tab:hover {
+        color: var(--text-primary);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .level-tab[aria-selected='true'] {
+        background: var(--bg-elevated);
+        color: #ffffff;
+        border-color: var(--border-strong);
+      }
+
+      .level-tab:focus-visible {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: 2px;
+      }
+
+      .level-tab-sub {
+        font-weight: 500;
+        color: var(--text-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .level-tab[aria-selected='true'] .level-tab-sub {
+        color: #cbd5e1;
+      }
+
+      .level-check {
+        color: #34d399;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .level-check[hidden] {
+        display: none;
+      }
+
+      /* Ruteinfo og tællere (ren uindrammet typografi) */
+      .level-header {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+
+      .level-title-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .level-name {
+        margin: 0;
+        font-size: 16.5px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--text-primary);
+      }
+
+      .metrics-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-secondary);
+      }
+
+      .metrics-line strong {
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .metrics-line .over-par {
+        color: #fbbf24;
+      }
+
+      .metrics-line .within-par {
+        color: #34d399;
+      }
+
+      .metrics-line .obj-ready {
+        color: #34d399;
+      }
+
+      .metrics-line .obj-pending {
+        color: #e2e8f0;
+      }
+
+      .metrics-line .cargo-coal {
+        color: #cbd5e1;
+      }
+
+      .metrics-line .cargo-container {
+        color: #60a5fa;
+      }
+
+      .metrics-line .cargo-none {
+        color: var(--text-muted);
+      }
+
+      .metrics-sep {
+        color: var(--border-strong);
+      }
+
+      .objective-metric[hidden] {
+        display: none;
+      }
+
+      .level-brief {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--text-secondary);
+      }
+
+      .level-orders {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        padding-top: 2px;
+        font-size: 12px;
+        line-height: 1.4;
+        color: #cbd5e1;
+      }
+
+      .level-orders[hidden] {
+        display: none;
+      }
+
+      .orders-heading {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #60a5fa;
+        flex-shrink: 0;
+      }
+
+      .order-item {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 5px;
+        color: var(--text-secondary);
+      }
+
+      .order-marker {
+        color: #38bdf8;
+        font-family: var(--font-mono);
+        font-size: 11px;
+      }
+
+      .order-counter {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-surface);
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+      }
+
+      .order-counter[data-cargo='coal'] {
+        border-color: rgba(148, 163, 184, 0.55);
+      }
+
+      .order-counter[data-cargo='container'] {
+        border-color: rgba(59, 130, 246, 0.58);
+      }
+
+      .order-counter[data-done='true'] {
+        border-color: rgba(16, 185, 129, 0.6);
+        background: rgba(16, 185, 129, 0.14);
+        color: #6ee7b7;
+      }
+
+      .order-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+
+      .order-dot-coal {
+        background: #64748b;
+        border: 1px solid #cbd5e1;
+      }
+
+      .order-dot-container {
+        background: #3b82f6;
+        border: 1px solid #93c5fd;
+      }
+
+      /* Variantvælger (synlig på baner med algoritme-test: Bane 3 og Bane 4) */
+      .variant-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 2px;
+        flex-shrink: 0;
+      }
+
+      .variant-bar[hidden] {
+        display: none;
+      }
+
+      .variant-label {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .variant-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-sm);
+      }
+
+      .variant-btn {
+        appearance: none;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+      }
+
+      .variant-btn[aria-pressed='true'] {
+        background: var(--bg-elevated);
+        color: #ffffff;
+        border-color: var(--border-strong);
+      }
+
+      .variant-btn:focus-visible {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: 2px;
+      }
+
+      .variant-pass {
+        color: #34d399;
+        margin-left: 4px;
+      }
+
+      .variant-fail {
+        color: #f87171;
+        margin-left: 4px;
+      }
+
+      /* Canvas-ramme (Kontrolcentral-tavle) */
+      .canvas-stage {
+        flex: 1 1 auto;
+        min-height: 230px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0e121a;
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-lg);
+        padding: 12px;
+        position: relative;
+      }
+
+      #gameCanvas {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 6px;
+      }
+
+      /* Kort signalforklaring tilpasset aktiv strækning */
+      .canvas-legend {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--text-muted);
+        flex-shrink: 0;
+      }
+
+      .legend-items {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        color: var(--text-secondary);
+      }
+
+      .legend-item[hidden] {
+        display: none;
+      }
+
+      .swatch {
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        display: inline-block;
+        flex-shrink: 0;
+      }
+
+      .swatch-goal {
+        background: #10b981;
+      }
+      .swatch-blue {
+        background: #3b82f6;
+      }
+      .swatch-yellow {
+        background: #f59e0b;
+      }
+      .swatch-movable {
+        background: repeating-linear-gradient(
+          -45deg,
+          #ea580c,
+          #ea580c 3px,
+          #18181b 3px,
+          #18181b 6px
+        );
+      }
+      .swatch-key {
+        background: #f59e0b;
+        border: 1px solid #fef08a;
+      }
+      .swatch-door {
+        background: repeating-linear-gradient(
+          -45deg,
+          #ef4444,
+          #ef4444 3px,
+          #f8fafc 3px,
+          #f8fafc 6px
+        );
+      }
+      .swatch-cell {
+        background: #06b6d4;
+      }
+      .swatch-abyss {
+        background: #0b2442;
+        border: 1px solid #1e4b7a;
+      }
+      .swatch-coal-depot {
+        background: #475569;
+        border: 1px solid #cbd5e1;
+      }
+      .swatch-coal-terminal {
+        background: rgba(100, 116, 139, 0.25);
+        border: 2px solid #94a3b8;
+      }
+      .swatch-container-depot {
+        background: #3b82f6;
+        border: 1px solid #bfdbfe;
+      }
+      .swatch-container-terminal {
+        background: rgba(59, 130, 246, 0.2);
+        border: 2px solid #3b82f6;
+      }
+
+      /* Status- og meldingsbjælke */
+      .status-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-hairline);
+        background: var(--bg-surface);
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--text-primary);
+        flex-shrink: 0;
+        min-height: 44px;
+      }
+
+      .status-banner[data-tone='info'] {
+        background: var(--bg-surface);
+        border-color: var(--border-hairline);
+        color: var(--text-secondary);
+      }
+
+      .status-banner[data-tone='running'] {
+        background: rgba(59, 130, 246, 0.14);
+        border-color: rgba(59, 130, 246, 0.45);
+        color: #bfdbfe;
+      }
+
+      .status-banner[data-tone='paused'] {
+        background: rgba(245, 158, 11, 0.14);
+        border-color: rgba(245, 158, 11, 0.45);
+        color: #fde68a;
+      }
+
+      .status-banner[data-tone='success'] {
+        background: rgba(16, 185, 129, 0.14);
+        border-color: rgba(16, 185, 129, 0.45);
+        color: #a7f3d0;
+      }
+
+      .status-banner[data-tone='error'] {
+        background: rgba(239, 68, 68, 0.15);
+        border-color: rgba(239, 68, 68, 0.48);
+        color: #fecaca;
+      }
+
+      .status-text {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .next-level-btn {
+        appearance: none;
+        border: none;
+        background: var(--accent-emerald);
+        color: #052e16;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 7px 13px;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 140ms ease;
+      }
+
+      .next-level-btn:hover {
+        background: #34d399;
+      }
+
+      .next-level-btn:focus-visible {
+        outline: 2px solid #a7f3d0;
+        outline-offset: 2px;
+      }
+
+      .next-level-btn[hidden] {
+        display: none;
+      }
+
+      /* Kontrolpanel: Kør / Trin / Nulstil + Hastigheds-slider */
+      .controls-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-top: 2px;
+        flex-shrink: 0;
+      }
+
+      .button-row {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr 1fr;
+        gap: 10px;
+      }
+
+      .ctrl-btn {
+        appearance: none;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        font-weight: 600;
+        padding: 10px 14px;
+        min-height: 42px;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        white-space: nowrap;
+        transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
+      }
+
+      .ctrl-btn:hover:not(:disabled) {
+        background: var(--bg-elevated);
+        border-color: #4f607d;
+      }
+
+      .ctrl-btn:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      .ctrl-btn:focus-visible {
+        outline: 2px solid var(--accent-blue);
+        outline-offset: 2px;
+      }
+
+      .ctrl-btn:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+      }
+
+      .ctrl-btn-primary {
+        background: var(--accent-blue-hover);
+        border-color: var(--accent-blue);
+        color: #ffffff;
+      }
+
+      .ctrl-btn-primary:hover:not(:disabled) {
+        background: var(--accent-blue);
+        border-color: #60a5fa;
+      }
+
+      .ctrl-btn svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+
+      .speed-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 12px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+      }
+
+      .speed-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .speed-slider {
+        flex: 1 1 auto;
+        min-width: 0;
+        accent-color: var(--accent-blue);
+        cursor: pointer;
+        height: 6px;
+      }
+
+      .speed-value {
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-secondary);
+        text-align: right;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* Responsiv tilpasning til smallere skærme og mobil */
+      @media (max-width: 960px) {
+        .app-shell {
+          flex-direction: column-reverse;
+          height: auto;
+          min-height: 100dvh;
+          overflow: visible;
+        }
+
+        .editor-pane,
+        .stage-pane {
+          flex: none;
+          width: 100%;
+          height: auto;
+        }
+
+        .editor-pane {
+          border-right: none;
+          border-top: 1px solid var(--border-hairline);
+        }
+
+        .blockly-host {
+          height: 520px;
+        }
+
+        .canvas-stage {
+          min-height: 280px;
+          aspect-ratio: 1 / 1;
+          max-height: 420px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .stage-pane {
+          padding: 12px;
+          gap: 10px;
+        }
+
+        .chapter-tab {
+          font-size: 11.5px;
+          padding: 6px 8px;
+        }
+
+        .level-tabs {
+          grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+        }
+
+        .level-tab {
+          font-size: 11.5px;
+          padding: 7px 6px;
+          gap: 3px;
+        }
+
+        .button-row {
+          grid-template-columns: 1fr 1fr 1fr;
+          gap: 8px;
+        }
+
+        .ctrl-btn {
+          padding: 10px 8px;
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+
+  <body
+    data-state="idle"
+    data-level="1"
+    data-variant="1"
+    data-steps="0"
+    data-blocks="0"
+    data-par="5"
+    data-has-key="false"
+    data-cells="0/0"
+    data-muted="false"
+  >
+    <main class="app-shell">
+      <!-- Venstre side (55%): Google Blockly-arbejdsområde -->
+      <section class="editor-pane" aria-label="Blockly-arbejdsområde">
+        <div class="editor-bar">
+          <div class="brand-lockup">
+            <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="24" height="24" rx="6" fill="#0F172A" stroke="#334155" stroke-width="1.4" />
+              <rect x="6" y="9" width="14" height="10" rx="3" fill="#3B82F6" />
+              <rect x="8.5" y="11" width="5" height="6" rx="1.2" fill="#0F172A" />
+              <circle cx="20.5" cy="14" r="2.2" fill="#FEF08A" />
+            </svg>
+            <h1 class="brand-title">SporCentral</h1>
+          </div>
+          <div class="editor-bar-actions">
+            <button
+              type="button"
+              id="btnMute"
+              class="text-action-btn"
+              aria-pressed="false"
+              aria-label="Slå lyd fra"
+              title="Slå lydeffekter til eller fra"
+            >
+              <svg id="iconSoundOn" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7h3l4-3.2v10.4L6 11H3V7z" />
+                <path d="M13 6.5a3.5 3.5 0 0 1 0 5" />
+                <path d="M15 4.5a6.2 6.2 0 0 1 0 9" />
+              </svg>
+              <svg id="iconSoundOff" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+                <path d="M3 7h3l4-3.2v10.4L6 11H3V7z" />
+                <path d="M13 7l3.5 4" />
+                <path d="M16.5 7L13 11" />
+              </svg>
+              <span id="muteLabel">Lyd til</span>
+            </button>
+            <button
+              type="button"
+              id="btnClearWorkspace"
+              class="text-action-btn"
+              title="Fjern alle blokke fra arbejdsområdet"
+            >
+              Ryd blokke
+            </button>
+          </div>
+        </div>
+        <div class="blockly-host">
+          <div id="blocklyDiv" data-testid="blockly-workspace"></div>
+        </div>
+      </section>
+
+      <!-- Højre side (45%): Jernbane-kontrolcentral, sporkort og styring -->
+      <section class="stage-pane" aria-label="Kontrolcentral og sporkort">
+        <!-- Kapitel- og banevælger (genereres automatisk fra window.LEVELS) -->
+        <nav class="level-selector" aria-label="Kapitel- og rutevælger">
+          <div id="chapterTabs" class="chapter-tabs" role="tablist" aria-label="Vælg kapitel"></div>
+          <div id="levelTabs" class="level-tabs" role="tablist" aria-label="Vælg strækning"></div>
+        </nav>
+
+        <!-- Opgavebeskrivelse, køreordre og blok-/skridt-/logistik-tæller -->
+        <div class="level-header">
+          <div class="level-title-row">
+            <h2 id="levelTitle" class="level-name">Indlæser strækning…</h2>
+            <div class="metrics-line" aria-live="polite">
+              <span id="blockCounter">Brugte blokke: <strong>0</strong> / Par: <strong>5</strong></span>
+              <span class="metrics-sep" aria-hidden="true">·</span>
+              <span id="stepCounter">Skridt: <strong>0</strong> / 150</span>
+              <span id="keyMetricSep" class="metrics-sep objective-metric" hidden aria-hidden="true">·</span>
+              <span id="keyCounter" class="objective-metric" hidden>Gods: <strong>Nej</strong></span>
+              <span id="cellMetricSep" class="metrics-sep objective-metric" hidden aria-hidden="true">·</span>
+              <span id="cellCounter" class="objective-metric" hidden>Pakker: <strong>0</strong> / <strong>0</strong></span>
+            </div>
+          </div>
+          <p id="levelDescription" class="level-brief"></p>
+          <div id="levelOrders" class="level-orders" hidden aria-label="Køreordre"></div>
+        </div>
+
+        <!-- Variantvælger til baner med algoritme-test (genereres dynamisk fra level.variants) -->
+        <div id="variantBar" class="variant-bar" hidden>
+          <span id="variantLabel" class="variant-label">Algoritme-test · Begge driftsvarianter skal bestås:</span>
+          <div id="variantTabs" class="variant-tabs" role="group" aria-label="Driftsvarianter"></div>
+        </div>
+
+        <!-- HTML5 Canvas -->
+        <div class="canvas-stage">
+          <canvas
+            id="gameCanvas"
+            data-testid="game-canvas"
+            role="img"
+            aria-label="2D jernbanesporkort med lokomotiv, skinner og endestation"
+          ></canvas>
+        </div>
+
+        <!-- Kort signalforklaring tilpasset aktiv bane -->
+        <div id="canvasLegend" class="canvas-legend" aria-label="Signalforklaring">
+          <div class="legend-items">
+            <span class="legend-item" id="legendGoal"><span class="swatch swatch-goal"></span>Endestation</span>
+            <span class="legend-item" id="legendBlue" hidden><span class="swatch swatch-blue"></span>Blåt signal (spor venstre)</span>
+            <span class="legend-item" id="legendYellow" hidden><span class="swatch swatch-yellow"></span>Gult signal (spor højre)</span>
+            <span class="legend-item" id="legendMovable" hidden><span class="swatch swatch-movable"></span>Sporarbejde</span>
+            <span class="legend-item" id="legendKey" hidden><span class="swatch swatch-key"></span>Godsdepot (Læs gods på)</span>
+            <span class="legend-item" id="legendDoor" hidden><span class="swatch swatch-door"></span>Jernbanebom</span>
+            <span class="legend-item" id="legendCell" hidden><span class="swatch swatch-cell"></span>Postpakker (alle skal med)</span>
+            <span class="legend-item" id="legendAbyss" hidden><span class="swatch swatch-abyss"></span>Vand / uden for spor</span>
+            <span class="legend-item" id="legendCoalDepot" hidden><span class="swatch swatch-coal-depot"></span>Kul-depot ↑</span>
+            <span class="legend-item" id="legendCoalTerminal" hidden><span class="swatch swatch-coal-terminal"></span>Kul-terminal ↓</span>
+            <span class="legend-item" id="legendContainerDepot" hidden><span class="swatch swatch-container-depot"></span>Container-depot ↑</span>
+            <span class="legend-item" id="legendContainerTerminal" hidden><span class="swatch swatch-container-terminal"></span>Container-terminal ↓</span>
+          </div>
+        </div>
+
+        <!-- Status- og meldingsbjælke -->
+        <div id="statusBanner" class="status-banner" data-tone="info" role="status" aria-live="polite">
+          <span id="statusText" class="status-text">
+            Træk blokke ind til venstre og tryk på «Kør» eller «Trin».
+          </span>
+          <button type="button" id="btnNextLevel" class="next-level-btn" hidden>
+            Næste bane →
+          </button>
+        </div>
+
+        <!-- Knapper og hastigheds-slider -->
+        <div class="controls-panel">
+          <div class="button-row">
+            <button type="button" id="btnRun" class="ctrl-btn ctrl-btn-primary">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M4 2.5L13.5 8L4 13.5V2.5Z" />
+              </svg>
+              <span>Kør</span>
+            </button>
+            <button type="button" id="btnStep" class="ctrl-btn">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M3 2.5L10.5 8L3 13.5V2.5Z" />
+                <rect x="11.5" y="2.5" width="2" height="11" rx="0.5" />
+              </svg>
+              <span>Trin</span>
+            </button>
+            <button type="button" id="btnReset" class="ctrl-btn">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 8a5 5 0 1 0 1.4-3.5L2.5 6.4" />
+                <path d="M2.5 2.8v3.6h3.6" />
+              </svg>
+              <span>Nulstil</span>
+            </button>
+          </div>
+
+          <div class="speed-row">
+            <label for="speedSlider" class="speed-label">Hastighed</label>
+            <input
+              type="range"
+              id="speedSlider"
+              class="speed-slider"
+              min="1"
+              max="5"
+              step="1"
+              value="3"
+              aria-label="Kørehastighed"
+            />
+            <span id="speedValue" class="speed-value">3× · 240 ms</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="levels.js"></script>
+    <script>
+      (function (global) {
+        'use strict';
+
+        /* ============================================================================
+         * 1. KONSTANTER OG BANEDATA (læses fra window.LEVELS i levels.js)
+         * ============================================================================
+         * Retninger (dir): 0 = Nord (op), 1 = Øst (højre), 2 = Syd (ned), 3 = Vest (venstre)
+         * Tegn i sporkort:
+         *   '#' = Spærret område uden for sporet
+         *   'M' = Sporarbejde (flytbar barriere — opfører sig som spærret spor)
+         *   '.' = Jernbanespor
+         *   'B' = Blåt signalfelt (skift spor venstre)
+         *   'Y' = Gult signalfelt (skift spor højre)
+         *   'G' = Endestation / Godsterminal
+         *   'K' = Godsdepot (godscontainer — læsses på med "Læs gods på")
+         *   'D' = Jernbanebom / signal (rød og lukket når hasKey === false, grøn/åben når hasKey === true)
+         *   'E' = Postpakker / passagerer (samles automatisk op langs ruten; alle skal med før endestation)
+         *   'X' = Vand / uden for spor (IKKE spærret for sporsensorer; udkørsel giver "Toget afsporede!")
+         */
+        const MAX_STEPS = 150;
+
+        const DIRECTIONS = [
+          { dx: 0, dy: -1, angle: -Math.PI / 2, name: 'Nord' },
+          { dx: 1, dy: 0, angle: 0, name: 'Øst' },
+          { dx: 0, dy: 1, angle: Math.PI / 2, name: 'Syd' },
+          { dx: -1, dy: 0, angle: Math.PI, name: 'Vest' },
+        ];
+
+        const SPEED_PRESETS = {
+          1: { label: '1×', ms: 620 },
+          2: { label: '2×', ms: 400 },
+          3: { label: '3×', ms: 240 },
+          4: { label: '4×', ms: 120 },
+          5: { label: '5×', ms: 45 },
+        };
+
+        const LEVELS = Array.isArray(global.LEVELS) ? global.LEVELS : [];
+
+        function isCargoOrderObject(orders) {
+          return Boolean(orders && typeof orders === 'object' && !Array.isArray(orders));
+        }
+
+        function deriveLegendForLevel(level) {
+          const detected = {
+            hasGoal: false,
+            colors: false,
+            movable: false,
+            keyDoor: false,
+            cells: false,
+            abyss: false,
+            coalDepot: false,
+            coalTerminal: false,
+            containerDepot: false,
+            containerTerminal: false,
+          };
+          if (level && Array.isArray(level.variants)) {
+            for (const variant of level.variants) {
+              if (!variant || !Array.isArray(variant.grid)) continue;
+              for (const row of variant.grid) {
+                for (let i = 0; i < row.length; i++) {
+                  const ch = row[i];
+                  if (ch === 'G') detected.hasGoal = true;
+                  else if (ch === 'B' || ch === 'Y') detected.colors = true;
+                  else if (ch === 'M') detected.movable = true;
+                  else if (ch === 'K' || ch === 'D') detected.keyDoor = true;
+                  else if (ch === 'E') detected.cells = true;
+                  else if (ch === 'X') detected.abyss = true;
+                  else if (ch === 'c') detected.coalDepot = true;
+                  else if (ch === 'C') detected.coalTerminal = true;
+                  else if (ch === 't') detected.containerDepot = true;
+                  else if (ch === 'T') detected.containerTerminal = true;
+                }
+              }
+            }
+          }
+          if (level && level.legend && typeof level.legend === 'object') {
+            return { ...detected, ...level.legend };
+          }
+          return detected;
+        }
+
+        function groupLevelsByChapter(levels) {
+          const groups = [];
+          const byChapter = new Map();
+          levels.forEach((level, index) => {
+            const chapterName =
+              level && typeof level.chapter === 'string' && level.chapter.trim()
+                ? level.chapter.trim()
+                : 'Øvrige strækninger';
+            let group = byChapter.get(chapterName);
+            if (!group) {
+              group = { name: chapterName, items: [] };
+              byChapter.set(chapterName, group);
+              groups.push(group);
+            }
+            group.items.push({ level, index });
+          });
+          return groups;
+        }
+
+        function getLevelShortLabel(level, idx) {
+          if (level && typeof level.shortName === 'string' && level.shortName.trim()) {
+            return level.shortName.trim();
+          }
+          return `Bane ${level && level.id != null ? level.id : idx + 1}`;
+        }
+
+        function getLevelHint(level) {
+          if (level && typeof level.hint === 'string' && level.hint.trim()) {
+            return level.hint.trim();
+          }
+          if (level && Array.isArray(level.orders) && level.orders.length > 0) {
+            const first = level.orders[0];
+            const text = typeof first === 'string' ? first : first && (first.label || first.text);
+            if (text) return `Køreordre: ${text}`;
+          }
+          return 'Klar ved sporskiftet. Byg din algoritme i venstre side og tryk «Kør».';
+        }
+
+        /* ============================================================================
+         * 1B. SYNTETISK LYDMOTOR (Web Audio API — ingen eksterne filer)
+         * ============================================================================ */
+        class SoundFX {
+          constructor() {
+            this.ctx = null;
+            this.muted = false;
+            this.clickParity = 0;
+          }
+
+          ensureContext() {
+            if (this.muted) return null;
+            const AudioCtx = global.AudioContext || global.webkitAudioContext;
+            if (!AudioCtx) return null;
+            try {
+              if (!this.ctx) {
+                this.ctx = new AudioCtx();
+              }
+              if (this.ctx.state === 'suspended') {
+                this.ctx.resume().catch(() => {});
+              }
+              return this.ctx;
+            } catch (_) {
+              return null;
+            }
+          }
+
+          playStep() {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+            try {
+              const now = ctx.currentTime;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              // Diskret mekanisk skinnerelæ-klik med let alternerende tonehøjde
+              osc.type = 'triangle';
+              const baseFreq = this.clickParity % 2 === 0 ? 310 : 265;
+              this.clickParity += 1;
+              osc.frequency.setValueAtTime(baseFreq, now);
+              osc.frequency.exponentialRampToValueAtTime(110, now + 0.028);
+
+              gain.gain.setValueAtTime(0.055, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.032);
+            } catch (_) {}
+          }
+
+          playCargo() {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+            try {
+              const now = ctx.currentTime;
+              // Kort venligt tog-pling / horn i to toner
+              [523.25, 659.25].forEach((freq, idx) => {
+                const start = now + idx * 0.085;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, start);
+
+                gain.gain.setValueAtTime(0.001, start);
+                gain.gain.linearRampToValueAtTime(0.09, start + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, start + 0.16);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(start);
+                osc.stop(start + 0.17);
+              });
+            } catch (_) {}
+          }
+
+          playParcel() {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+            try {
+              const now = ctx.currentTime;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(740, now);
+              osc.frequency.exponentialRampToValueAtTime(987.77, now + 0.09);
+
+              gain.gain.setValueAtTime(0.065, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.12);
+            } catch (_) {}
+          }
+
+          playVictory() {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+            try {
+              const now = ctx.currentTime;
+              // Kort ankomst-fanfare ved endestationen (C5 - E5 - G5 - C6)
+              const notes = [523.25, 659.25, 783.99, 1046.5];
+              notes.forEach((freq, idx) => {
+                const start = now + idx * 0.09;
+                const dur = idx === notes.length - 1 ? 0.34 : 0.13;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, start);
+
+                gain.gain.setValueAtTime(0.001, start);
+                gain.gain.linearRampToValueAtTime(0.09, start + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(start);
+                osc.stop(start + dur + 0.02);
+              });
+            } catch (_) {}
+          }
+
+          playError() {
+            const ctx = this.ensureContext();
+            if (!ctx) return;
+            try {
+              const now = ctx.currentTime;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(175, now);
+              osc.frequency.linearRampToValueAtTime(115, now + 0.16);
+
+              gain.gain.setValueAtTime(0.055, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.19);
+            } catch (_) {}
+          }
+        }
+
+        /* ============================================================================
+         * 2. REN SPILMOTOR (uafhængig af DOM/Canvas — nem at unit-teste)
+         * ============================================================================ */
+        class GameEngine {
+          constructor(level, variantIndex = 0) {
+            this.level = level;
+            this.hasAbyss = deriveLegendForLevel(level).abyss;
+            this.variantIndex = variantIndex;
+            this.reset(variantIndex);
+          }
+
+          reset(variantIndex = this.variantIndex) {
+            this.variantIndex = Math.max(0, Math.min(variantIndex, this.level.variants.length - 1));
+            const variant = this.getVariant();
+            this.rows = variant.grid.length;
+            this.cols = variant.grid[0].length;
+            this.robot = {
+              x: variant.start.x,
+              y: variant.start.y,
+              dir: variant.start.dir,
+            };
+            this.steps = 0;
+            this.emptyLoopStreak = 0;
+            this.trail = [{ x: this.robot.x, y: this.robot.y }];
+            this.collision = null;
+            this.abyssFall = null;
+
+            // Delmål: gods, bomme, postpakker og leveringsordrer nulstilles rent mellem kørsler og varianter
+            this.hasKey = false;
+            this.trainCargo = 'none'; // 'none' | 'coal' | 'container'
+            this.collectedKeys = new Set();
+            this.collectedCells = new Set();
+            this.totalKeys = 0;
+            this.totalCells = 0;
+            this.hasGoalTile = false;
+            this.hasTypedCargoTiles = false;
+
+            for (let y = 0; y < this.rows; y++) {
+              for (let x = 0; x < this.cols; x++) {
+                const ch = variant.grid[y][x];
+                if (ch === 'K') this.totalKeys += 1;
+                if (ch === 'E') this.totalCells += 1;
+                if (ch === 'G') this.hasGoalTile = true;
+                if (ch === 'c' || ch === 'C' || ch === 't' || ch === 'T') {
+                  this.hasTypedCargoTiles = true;
+                }
+              }
+            }
+
+            // Ordrer fra variant.orders eller level.orders (fx { coal: 1, container: 1 })
+            const rawOrders = isCargoOrderObject(variant.orders)
+              ? variant.orders
+              : isCargoOrderObject(this.level.orders)
+                ? this.level.orders
+                : null;
+            this.orderTargets = {
+              coal: rawOrders && Number(rawOrders.coal) > 0 ? Number(rawOrders.coal) : 0,
+              container: rawOrders && Number(rawOrders.container) > 0 ? Number(rawOrders.container) : 0,
+            };
+            this.delivered = { coal: 0, container: 0 };
+            this.hasCargoOrders = this.orderTargets.coal > 0 || this.orderTargets.container > 0;
+
+            if (this.getTile(this.robot.x, this.robot.y) === 'E') {
+              this.collectedCells.add(this.coordKey(this.robot.x, this.robot.y));
+            }
+          }
+
+          coordKey(x, y) {
+            return `${x},${y}`;
+          }
+
+          getVariant() {
+            return this.level.variants[this.variantIndex];
+          }
+
+          getTile(x, y) {
+            const variant = this.getVariant();
+            if (y < 0 || y >= this.rows || x < 0 || x >= this.cols) {
+              return this.hasAbyss ? 'X' : '#';
+            }
+            return variant.grid[y][x];
+          }
+
+          hasUncollectedKeyAt(x, y) {
+            return this.getTile(x, y) === 'K' && !this.collectedKeys.has(this.coordKey(x, y));
+          }
+
+          hasUncollectedCellAt(x, y) {
+            return this.getTile(x, y) === 'E' && !this.collectedCells.has(this.coordKey(x, y));
+          }
+
+          isWallTile(ch) {
+            // Vand / uden for spor ('X') er IKKE en spærring for sporsensorerne!
+            // En lukket jernbanebom ('D') fungerer som spærring så længe hasKey === false.
+            if (ch === '#' || ch === 'M') return true;
+            if (ch === 'D') return !this.hasKey;
+            return false;
+          }
+
+          isWallRelative(dirOffset) {
+            const checkDir = (this.robot.dir + dirOffset + 4) % 4;
+            const d = DIRECTIONS[checkDir];
+            return this.isWallTile(this.getTile(this.robot.x + d.dx, this.robot.y + d.dy));
+          }
+
+          isWallAhead() {
+            return this.isWallRelative(0);
+          }
+
+          isWallRight() {
+            return this.isWallRelative(1);
+          }
+
+          isWallLeft() {
+            return this.isWallRelative(-1);
+          }
+
+          isDoorAhead() {
+            const d = DIRECTIONS[this.robot.dir];
+            return this.getTile(this.robot.x + d.dx, this.robot.y + d.dy) === 'D';
+          }
+
+          isOnKey() {
+            const tile = this.getTile(this.robot.x, this.robot.y);
+            return this.hasUncollectedKeyAt(this.robot.x, this.robot.y) || tile === 'c' || tile === 't';
+          }
+
+          isAtGoal() {
+            return this.getTile(this.robot.x, this.robot.y) === 'G';
+          }
+
+          hasAllCells() {
+            return this.collectedCells.size >= this.totalCells;
+          }
+
+          areAllOrdersComplete() {
+            if (!this.hasCargoOrders) return true;
+            return (
+              this.delivered.coal >= this.orderTargets.coal &&
+              this.delivered.container >= this.orderTargets.container
+            );
+          }
+
+          getMissingOrdersText() {
+            const parts = [];
+            const coalLeft = Math.max(0, this.orderTargets.coal - this.delivered.coal);
+            const contLeft = Math.max(0, this.orderTargets.container - this.delivered.container);
+            if (coalLeft > 0) parts.push(`${coalLeft} Kul`);
+            if (contLeft > 0) parts.push(`${contLeft} Container`);
+            return parts.join(' og ');
+          }
+
+          isObjectiveComplete() {
+            const goalOk = this.hasGoalTile ? this.isAtGoal() : this.hasCargoOrders;
+            return goalOk && this.hasAllCells() && this.areAllOrdersComplete();
+          }
+
+          isOnColor(color) {
+            const tile = this.getTile(this.robot.x, this.robot.y);
+            if (color === 'blue') return tile === 'B';
+            if (color === 'yellow') return tile === 'Y';
+            return false;
+          }
+
+          registerLoopTick() {
+            this.emptyLoopStreak += 1;
+            if (this.emptyLoopStreak > MAX_STEPS) {
+              return { ok: false, reason: 'step_limit' };
+            }
+            return { ok: true };
+          }
+
+          moveForward() {
+            if (this.steps >= MAX_STEPS) {
+              return { ok: false, reason: 'step_limit' };
+            }
+            this.steps += 1;
+            this.emptyLoopStreak = 0;
+            const d = DIRECTIONS[this.robot.dir];
+            const nx = this.robot.x + d.dx;
+            const ny = this.robot.y + d.dy;
+            const nextTile = this.getTile(nx, ny);
+
+            if (nextTile === 'D' && !this.hasKey) {
+              this.collision = { x: nx, y: ny };
+              return { ok: false, reason: 'locked_door', x: nx, y: ny };
+            }
+
+            if (this.isWallTile(nextTile)) {
+              this.collision = { x: nx, y: ny };
+              return { ok: false, reason: 'wall_collision', x: nx, y: ny };
+            }
+
+            if (nextTile === 'X') {
+              if (nx >= 0 && nx < this.cols && ny >= 0 && ny < this.rows) {
+                this.robot.x = nx;
+                this.robot.y = ny;
+                this.trail.push({ x: nx, y: ny });
+              }
+              this.abyssFall = { x: nx, y: ny };
+              return { ok: false, reason: 'abyss_fall', x: nx, y: ny };
+            }
+
+            this.robot.x = nx;
+            this.robot.y = ny;
+            this.trail.push({ x: nx, y: ny });
+
+            let collectedCell = false;
+            if (this.hasUncollectedCellAt(nx, ny)) {
+              this.collectedCells.add(this.coordKey(nx, ny));
+              collectedCell = true;
+            }
+
+            return { ok: true, x: nx, y: ny, atGoal: this.isAtGoal(), collectedCell };
+          }
+
+          turnLeft() {
+            if (this.steps >= MAX_STEPS) {
+              return { ok: false, reason: 'step_limit' };
+            }
+            this.steps += 1;
+            this.emptyLoopStreak = 0;
+            this.robot.dir = (this.robot.dir + 3) % 4;
+            return { ok: true, dir: this.robot.dir };
+          }
+
+          turnRight() {
+            if (this.steps >= MAX_STEPS) {
+              return { ok: false, reason: 'step_limit' };
+            }
+            this.steps += 1;
+            this.emptyLoopStreak = 0;
+            this.robot.dir = (this.robot.dir + 1) % 4;
+            return { ok: true, dir: this.robot.dir };
+          }
+
+          pickup() {
+            if (this.steps >= MAX_STEPS) {
+              return { ok: false, reason: 'step_limit' };
+            }
+            this.steps += 1;
+            this.emptyLoopStreak = 0;
+
+            const tile = this.getTile(this.robot.x, this.robot.y);
+            // Bane 4 generisk gods/nøgle ('K')
+            if (this.hasUncollectedKeyAt(this.robot.x, this.robot.y)) {
+              this.collectedKeys.add(this.coordKey(this.robot.x, this.robot.y));
+              this.hasKey = true;
+              if (this.trainCargo === 'none') {
+                this.trainCargo = 'coal';
+              }
+              return { ok: true, pickedKey: true, pickedCargo: this.trainCargo };
+            }
+
+            // Kul-depot ('c') eller Container-depot ('t') — kun én last ad gangen
+            if (tile === 'c' || tile === 't') {
+              if (this.trainCargo !== 'none') {
+                return { ok: true, pickedKey: false, pickedCargo: null, alreadyLoaded: true };
+              }
+              const cargoType = tile === 'c' ? 'coal' : 'container';
+              this.trainCargo = cargoType;
+              return { ok: true, pickedKey: false, pickedCargo: cargoType };
+            }
+
+            return { ok: true, pickedKey: false, pickedCargo: null };
+          }
+
+          unload() {
+            if (this.steps >= MAX_STEPS) {
+              return { ok: false, reason: 'step_limit' };
+            }
+            this.steps += 1;
+            this.emptyLoopStreak = 0;
+
+            if (this.trainCargo === 'none') {
+              return { ok: true, unloaded: null };
+            }
+
+            const tile = this.getTile(this.robot.x, this.robot.y);
+            if (tile === 'C') {
+              if (this.trainCargo === 'coal') {
+                this.delivered.coal += 1;
+                this.trainCargo = 'none';
+                return { ok: true, unloaded: 'coal' };
+              }
+              this.collision = { x: this.robot.x, y: this.robot.y };
+              return { ok: false, reason: 'wrong_terminal', cargo: this.trainCargo, expected: 'coal' };
+            }
+
+            if (tile === 'T') {
+              if (this.trainCargo === 'container') {
+                this.delivered.container += 1;
+                this.trainCargo = 'none';
+                return { ok: true, unloaded: 'container' };
+              }
+              this.collision = { x: this.robot.x, y: this.robot.y };
+              return { ok: false, reason: 'wrong_terminal', cargo: this.trainCargo, expected: 'container' };
+            }
+
+            return { ok: true, unloaded: null };
+          }
+
+          sense(sensorType) {
+            const tile = this.getTile(this.robot.x, this.robot.y);
+            switch (sensorType) {
+              case 'wall_ahead':
+                return this.isWallAhead();
+              case 'wall_right':
+                return this.isWallRight();
+              case 'wall_left':
+                return this.isWallLeft();
+              case 'at_goal':
+                return this.isAtGoal();
+              case 'on_blue':
+                return this.isOnColor('blue');
+              case 'on_yellow':
+                return this.isOnColor('yellow');
+              case 'has_key':
+                return this.hasKey || this.trainCargo !== 'none';
+              case 'on_key':
+                return this.isOnKey();
+              case 'door_ahead':
+                return this.isDoorAhead();
+              case 'cargo_none':
+                return this.trainCargo === 'none';
+              case 'cargo_coal':
+                return this.trainCargo === 'coal';
+              case 'cargo_container':
+                return this.trainCargo === 'container';
+              case 'at_coal_depot':
+                return tile === 'c';
+              case 'at_container_depot':
+                return tile === 't';
+              case 'at_coal_terminal':
+                return tile === 'C';
+              case 'at_container_terminal':
+                return tile === 'T';
+              case 'all_orders_done':
+                return this.areAllOrdersComplete();
+              default:
+                return false;
+            }
+          }
+        }
+
+        /* ============================================================================
+         * 3. HTML5 CANVAS-RENDERER (Jernbane-kontrolcentral: skinner, sveller, lokomotiv)
+         * ============================================================================ */
+        class CanvasRenderer {
+          constructor(canvas) {
+            this.canvas = canvas;
+            this.ctx = canvas.getContext('2d');
+          }
+
+          isTrackTileChar(ch) {
+            return ch !== '#' && ch !== 'X';
+          }
+
+          isConnectedRailNeighbor(engine, x, y) {
+            if (x < 0 || x >= engine.cols || y < 0 || y >= engine.rows) return false;
+            const ch = engine.getVariant().grid[y][x];
+            return this.isTrackTileChar(ch);
+          }
+
+          render(engine) {
+            const container = this.canvas.parentElement;
+            if (!container) return;
+
+            const rect = container.getBoundingClientRect();
+            const availW = Math.max(200, Math.floor(rect.width - 24));
+            const availH = Math.max(200, Math.floor(rect.height - 24));
+
+            const cols = engine.cols;
+            const rows = engine.rows;
+            const tileSize = Math.max(18, Math.floor(Math.min(availW / cols, availH / rows)));
+            const cssWidth = tileSize * cols;
+            const cssHeight = tileSize * rows;
+
+            const dpr = window.devicePixelRatio || 1;
+            if (
+              this.canvas.width !== Math.round(cssWidth * dpr) ||
+              this.canvas.height !== Math.round(cssHeight * dpr)
+            ) {
+              this.canvas.width = Math.round(cssWidth * dpr);
+              this.canvas.height = Math.round(cssHeight * dpr);
+              this.canvas.style.width = cssWidth + 'px';
+              this.canvas.style.height = cssHeight + 'px';
+            }
+
+            const ctx = this.ctx;
+            ctx.save();
+            ctx.scale(dpr, dpr);
+
+            // Kontrolcentralens mørke grundflade
+            ctx.fillStyle = '#12161F';
+            ctx.fillRect(0, 0, cssWidth, cssHeight);
+
+            const variant = engine.getVariant();
+
+            // 1. Tegn baggrund, vand/spærrede felter og jernbanespor med sveller
+            for (let y = 0; y < rows; y++) {
+              for (let x = 0; x < cols; x++) {
+                const tile = variant.grid[y][x];
+                const px = x * tileSize;
+                const py = y * tileSize;
+                this.drawTile(ctx, tile, x, y, px, py, tileSize, engine);
+              }
+            }
+
+            // 2. Stiplet markering af alternativ placering for sporarbejde (Bane 3)
+            if (variant.ghostObstacle) {
+              const gx = variant.ghostObstacle.x * tileSize;
+              const gy = variant.ghostObstacle.y * tileSize;
+              const inset = Math.max(4, Math.round(tileSize * 0.14));
+              ctx.save();
+              ctx.strokeStyle = 'rgba(249, 115, 22, 0.55)';
+              ctx.lineWidth = 1.8;
+              ctx.setLineDash([4, 4]);
+              this.roundRect(ctx, gx + inset, gy + inset, tileSize - inset * 2, tileSize - inset * 2, 4);
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // 3. Diskret lysende sporsporing (besøgt rute i kontrolcentralen)
+            if (engine.trail.length > 1) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+              ctx.lineWidth = Math.max(3, tileSize * 0.09);
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              ctx.beginPath();
+              engine.trail.forEach((pt, idx) => {
+                const cx = (pt.x + 0.5) * tileSize;
+                const cy = (pt.y + 0.5) * tileSize;
+                if (idx === 0) ctx.moveTo(cx, cy);
+                else ctx.lineTo(cx, cy);
+              });
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // 4. Diskret remisse-/afgangsmarkering på startfeltet
+            const sx = (variant.start.x + 0.5) * tileSize;
+            const sy = (variant.start.y + 0.5) * tileSize;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.38)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(sx, sy, tileSize * 0.15, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // 5. Fejlmarkering ved kollision, lukket bom eller afsporing
+            const fault = engine.collision || engine.abyssFall;
+            if (fault && fault.x >= 0 && fault.x < cols && fault.y >= 0 && fault.y < rows) {
+              const cx = (fault.x + 0.5) * tileSize;
+              const cy = (fault.y + 0.5) * tileSize;
+              ctx.save();
+              ctx.strokeStyle = '#EF4444';
+              ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.arc(cx, cy, tileSize * 0.41, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // 6. Koblet godsvogn på feltet lige bag lokomotivet når gods er læsset på
+            const hasFault = Boolean(engine.collision || engine.abyssFall);
+            const activeCargo = engine.trainCargo !== 'none' ? engine.trainCargo : engine.hasKey ? 'generic' : 'none';
+            if (activeCargo !== 'none' && engine.trail.length >= 2) {
+              const prev = engine.trail[engine.trail.length - 2];
+              if (prev.x !== engine.robot.x || prev.y !== engine.robot.y) {
+                this.drawCargoWagon(ctx, prev, engine.robot, tileSize, activeCargo);
+              }
+            }
+
+            // 7. Top-down lokomotiv med frontlygte og evt. gods-indikator
+            this.drawLocomotive(
+              ctx,
+              engine.robot,
+              tileSize,
+              hasFault,
+              engine.isObjectiveComplete(),
+              activeCargo
+            );
+
+            ctx.restore();
+          }
+
+          drawTile(ctx, tile, gx, gy, px, py, size, engine) {
+            if (tile === '#') {
+              // Mørkt spærret område uden for sporet
+              ctx.fillStyle = '#151A25';
+              ctx.fillRect(px, py, size, size);
+              ctx.fillStyle = '#19202E';
+              ctx.fillRect(px + 2, py + 2, size - 4, size - 4);
+              ctx.strokeStyle = '#202838';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
+              return;
+            }
+
+            if (tile === 'X') {
+              // Vand / uden for spor (mørkeblå vandflade med skarpe bølgelinjer)
+              ctx.fillStyle = '#0A192D';
+              ctx.fillRect(px, py, size, size);
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.17)';
+              ctx.lineWidth = Math.max(1.2, size * 0.045);
+              ctx.lineCap = 'round';
+              const w1y = py + size * 0.34;
+              const w2y = py + size * 0.68;
+              ctx.beginPath();
+              ctx.moveTo(px + size * 0.16, w1y);
+              ctx.quadraticCurveTo(px + size * 0.36, w1y - size * 0.06, px + size * 0.56, w1y);
+              ctx.moveTo(px + size * 0.42, w2y);
+              ctx.quadraticCurveTo(px + size * 0.62, w2y - size * 0.06, px + size * 0.84, w2y);
+              ctx.stroke();
+
+              ctx.strokeStyle = '#102440';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
+              return;
+            }
+
+            // Alle øvrige felter har jernbaneskærver + jernbanespor (skinner med sveller)
+            ctx.fillStyle = '#1D2432';
+            ctx.fillRect(px, py, size, size);
+            ctx.strokeStyle = '#273145';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
+
+            // Tegn skinner og sveller forbundet til nabospor
+            this.drawRailsAndSleepers(ctx, gx, gy, px, py, size, engine);
+
+            const cx = px + size / 2;
+            const cy = py + size / 2;
+            const inset = Math.max(3, Math.round(size * 0.08));
+            const inner = size - inset * 2;
+
+            if (tile === 'M') {
+              // Sporarbejde: orange/sort stribet spærrebarriere hen over sporet
+              const bh = Math.max(14, size * 0.64);
+              const bw = Math.max(14, size * 0.78);
+              const bx = cx - bw / 2;
+              const by = cy - bh / 2;
+
+              ctx.save();
+              this.roundRect(ctx, bx, by, bw, bh, 4);
+              ctx.fillStyle = '#EA580C';
+              ctx.fill();
+              ctx.clip();
+              ctx.strokeStyle = '#111827';
+              ctx.lineWidth = Math.max(3, size * 0.13);
+              for (let off = -size; off < size * 2; off += Math.max(9, size * 0.3)) {
+                ctx.beginPath();
+                ctx.moveTo(bx + off, by);
+                ctx.lineTo(bx + off - bh, by + bh);
+                ctx.stroke();
+              }
+              ctx.restore();
+
+              ctx.strokeStyle = '#FDBA74';
+              ctx.lineWidth = 1.4;
+              this.roundRect(ctx, bx, by, bw, bh, 4);
+              ctx.stroke();
+              return;
+            }
+
+            if (tile === 'D') {
+              // Jernbanebom / signal: rød/hvid bom når lukket, grøn åben passage når gods er læsset
+              if (!engine.hasKey) {
+                const bw = Math.max(8, size * 0.28);
+                const bh = size - 6;
+                const bx = cx - bw / 2;
+                const by = py + 3;
+
+                ctx.save();
+                this.roundRect(ctx, bx, by, bw, bh, 3);
+                ctx.fillStyle = '#DC2626';
+                ctx.fill();
+                ctx.clip();
+                ctx.strokeStyle = '#F8FAFC';
+                ctx.lineWidth = Math.max(3, size * 0.11);
+                for (let off = -size; off < size * 2; off += Math.max(8, size * 0.28)) {
+                  ctx.beginPath();
+                  ctx.moveTo(bx - 4, by + off);
+                  ctx.lineTo(bx + bw + 4, by + off - 10);
+                  ctx.stroke();
+                }
+                ctx.restore();
+
+                ctx.strokeStyle = '#7F1D1D';
+                ctx.lineWidth = 1.4;
+                this.roundRect(ctx, bx, by, bw, bh, 3);
+                ctx.stroke();
+
+                // Rødt stopsignal-lys øverst ved bommen
+                ctx.fillStyle = '#111827';
+                ctx.beginPath();
+                ctx.arc(cx, py + size * 0.18, size * 0.14, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#EF4444';
+                ctx.beginPath();
+                ctx.arc(cx, py + size * 0.18, size * 0.09, 0, Math.PI * 2);
+                ctx.fill();
+              } else {
+                // Åben bom: grønne kantmarkeringer + grønt kør-signal
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+                ctx.fillRect(px + 2, py + 2, size - 4, size - 4);
+                ctx.fillStyle = '#10B981';
+                const jamb = Math.max(4, Math.round(size * 0.12));
+                ctx.fillRect(px + 2, py + 2, size - 4, jamb);
+                ctx.fillRect(px + 2, py + size - jamb - 2, size - 4, jamb);
+                // Grønt signallys
+                ctx.fillStyle = '#34D399';
+                ctx.beginPath();
+                ctx.arc(cx, py + jamb * 0.5 + 2, Math.max(2.5, size * 0.06), 0, Math.PI * 2);
+                ctx.fill();
+              }
+              return;
+            }
+
+            if (tile === 'G') {
+              // Endestation / Godsterminal (grøn perronramme over skinnerne)
+              ctx.save();
+              ctx.fillStyle = 'rgba(16, 185, 129, 0.24)';
+              this.roundRect(ctx, px + inset, py + inset, inner, inner, 6);
+              ctx.fill();
+              ctx.strokeStyle = '#10B981';
+              ctx.lineWidth = Math.max(2.2, size * 0.065);
+              this.roundRect(ctx, px + inset, py + inset, inner, inner, 6);
+              ctx.stroke();
+
+              // Grøn perron-bjælke + signal-skive
+              const r = inner * 0.24;
+              ctx.fillStyle = '#059669';
+              ctx.beginPath();
+              ctx.arc(cx, cy, r, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = '#ECFDF5';
+              ctx.lineWidth = Math.max(1.8, size * 0.05);
+              ctx.stroke();
+
+              ctx.fillStyle = '#ECFDF5';
+              ctx.beginPath();
+              ctx.arc(cx, cy, r * 0.36, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            } else if (tile === 'B') {
+              // Blåt sporskiftesignal (skift spor venstre)
+              ctx.fillStyle = 'rgba(37, 99, 235, 0.88)';
+              this.roundRect(ctx, px + inset + 2, py + inset + 2, inner - 4, inner - 4, 6);
+              ctx.fill();
+              ctx.strokeStyle = '#93C5FD';
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+              this.drawTurnGlyph(ctx, cx, cy, size * 0.19, 'left', '#FFFFFF');
+            } else if (tile === 'Y') {
+              // Gult sporskiftesignal (skift spor højre)
+              ctx.fillStyle = 'rgba(245, 158, 11, 0.92)';
+              this.roundRect(ctx, px + inset + 2, py + inset + 2, inner - 4, inner - 4, 6);
+              ctx.fill();
+              ctx.strokeStyle = '#FDE68A';
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+              this.drawTurnGlyph(ctx, cx, cy, size * 0.19, 'right', '#0F172A');
+            } else if (tile === 'K' && engine.hasUncollectedKeyAt(gx, gy)) {
+              // Bane 4 godsdepot: tydelig ravfarvet fragtcontainer på sidesporet
+              this.drawCargoCrate(ctx, cx, cy, size * 0.34);
+            } else if (tile === 'E' && engine.hasUncollectedCellAt(gx, gy)) {
+              // Postpakke / passager-delmål på ruten
+              this.drawParcelIcon(ctx, cx, cy, size * 0.28);
+            } else if (tile === 'c') {
+              // Kul-depot (afhentning: kulbunke + op-pil i #64748b)
+              this.drawCargoStation(ctx, px, py, size, 'coal', 'depot');
+            } else if (tile === 'C') {
+              // Kul-terminal (aflevering: målramme + ned-pil i #64748b)
+              this.drawCargoStation(ctx, px, py, size, 'coal', 'terminal');
+            } else if (tile === 't') {
+              // Container-depot (afhentning: blå container + op-pil i #3b82f6)
+              this.drawCargoStation(ctx, px, py, size, 'container', 'depot');
+            } else if (tile === 'T') {
+              // Container-terminal (aflevering: blå målramme + ned-pil i #3b82f6)
+              this.drawCargoStation(ctx, px, py, size, 'container', 'terminal');
+            }
+          }
+
+          drawRailsAndSleepers(ctx, gx, gy, px, py, size, engine) {
+            const cx = px + size / 2;
+            const cy = py + size / 2;
+            const n = this.isConnectedRailNeighbor(engine, gx, gy - 1);
+            const s = this.isConnectedRailNeighbor(engine, gx, gy + 1);
+            const e = this.isConnectedRailNeighbor(engine, gx + 1, gy);
+            const w = this.isConnectedRailNeighbor(engine, gx - 1, gy);
+
+            const gauge = size * 0.16; // halv sporvidde
+            const sleeperLen = size * 0.52;
+            const sleeperThick = Math.max(2, size * 0.065);
+            const railWidth = Math.max(1.8, size * 0.055);
+
+            // Standard orientering hvis et felt står isoleret
+            const hasHoriz = e || w || (!n && !s);
+            const hasVert = n || s;
+
+            ctx.save();
+
+            // 1. Sveller (mørkegrå/varme sveller på tværs af sporet)
+            ctx.fillStyle = '#38455C';
+            if (hasHoriz) {
+              const xStart = w ? px : cx - size * 0.12;
+              const xEnd = e ? px + size : cx + size * 0.12;
+              const step = Math.max(7, size * 0.23);
+              for (let sx = xStart + step * 0.35; sx < xEnd - 1; sx += step) {
+                ctx.fillRect(sx - sleeperThick / 2, cy - sleeperLen / 2, sleeperThick, sleeperLen);
+              }
+            }
+            if (hasVert) {
+              const yStart = n ? py : cy - size * 0.12;
+              const yEnd = s ? py + size : cy + size * 0.12;
+              const step = Math.max(7, size * 0.23);
+              for (let sy = yStart + step * 0.35; sy < yEnd - 1; sy += step) {
+                ctx.fillRect(cx - sleeperLen / 2, sy - sleeperThick / 2, sleeperLen, sleeperThick);
+              }
+            }
+
+            // 2. Stålskinner (skarpe lysegrå skinner med høj kontrast mod det mørke sporkort)
+            ctx.strokeStyle = '#94A3B8';
+            ctx.lineWidth = railWidth;
+            ctx.lineCap = 'square';
+
+            if (w) {
+              ctx.beginPath();
+              ctx.moveTo(px, cy - gauge);
+              ctx.lineTo(cx, cy - gauge);
+              ctx.moveTo(px, cy + gauge);
+              ctx.lineTo(cx, cy + gauge);
+              ctx.stroke();
+            }
+            if (e) {
+              ctx.beginPath();
+              ctx.moveTo(cx, cy - gauge);
+              ctx.lineTo(px + size, cy - gauge);
+              ctx.moveTo(cx, cy + gauge);
+              ctx.lineTo(px + size, cy + gauge);
+              ctx.stroke();
+            }
+            if (n) {
+              ctx.beginPath();
+              ctx.moveTo(cx - gauge, py);
+              ctx.lineTo(cx - gauge, cy);
+              ctx.moveTo(cx + gauge, py);
+              ctx.lineTo(cx + gauge, cy);
+              ctx.stroke();
+            }
+            if (s) {
+              ctx.beginPath();
+              ctx.moveTo(cx - gauge, cy);
+              ctx.lineTo(cx - gauge, py + size);
+              ctx.moveTo(cx + gauge, cy);
+              ctx.lineTo(cx + gauge, py + size);
+              ctx.stroke();
+            }
+
+            // Hvis feltet er et sporskifte/hjørne, luk skinnernes midterkryds pænt
+            if ((n || s) && (e || w)) {
+              ctx.strokeStyle = '#CBD5E1';
+              ctx.lineWidth = railWidth * 0.9;
+              ctx.strokeRect(cx - gauge, cy - gauge, gauge * 2, gauge * 2);
+            }
+
+            ctx.restore();
+          }
+
+          drawCargoCrate(ctx, cx, cy, r) {
+            // Tydelig ravfarvet godscontainer med ribber
+            const w = r * 1.95;
+            const h = r * 1.5;
+            const x = cx - w / 2;
+            const y = cy - h / 2;
+
+            ctx.save();
+            ctx.fillStyle = '#F59E0B';
+            this.roundRect(ctx, x, y, w, h, 4);
+            ctx.fill();
+
+            ctx.strokeStyle = '#78350F';
+            ctx.lineWidth = Math.max(1.4, r * 0.11);
+            // Container-ribber
+            for (let i = 1; i <= 3; i++) {
+              const rx = x + (w * i) / 4;
+              ctx.beginPath();
+              ctx.moveTo(rx, y + 3);
+              ctx.lineTo(rx, y + h - 3);
+              ctx.stroke();
+            }
+
+            ctx.strokeStyle = '#FEF08A';
+            ctx.lineWidth = 1.6;
+            this.roundRect(ctx, x, y, w, h, 4);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          drawParcelIcon(ctx, cx, cy, r) {
+            // Cyan/lyseblå postpakke med bånd
+            const s = r * 1.75;
+            const x = cx - s / 2;
+            const y = cy - s / 2;
+
+            ctx.save();
+            ctx.fillStyle = '#06B6D4';
+            this.roundRect(ctx, x, y, s, s, 4);
+            ctx.fill();
+
+            // Hvidt/lyst pakkebånd på kryds
+            ctx.fillStyle = '#E0F2FE';
+            const band = Math.max(3, s * 0.2);
+            ctx.fillRect(cx - band / 2, y + 1, band, s - 2);
+            ctx.fillRect(x + 1, cy - band / 2, s - 2, band);
+
+            ctx.strokeStyle = '#0E7490';
+            ctx.lineWidth = 1.5;
+            this.roundRect(ctx, x, y, s, s, 4);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          drawTurnGlyph(ctx, cx, cy, r, dir, color) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.globalAlpha = 0.95;
+            ctx.lineWidth = Math.max(2, r * 0.25);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            if (dir === 'left') {
+              const startAngle = Math.PI * 0.35;
+              const endAngle = Math.PI * 1.15;
+              ctx.beginPath();
+              ctx.arc(cx, cy, r, startAngle, endAngle, true);
+              ctx.stroke();
+
+              const ax = cx + Math.cos(endAngle) * r;
+              const ay = cy + Math.sin(endAngle) * r;
+              const tangent = endAngle - Math.PI / 2;
+              const head = r * 0.56;
+              ctx.beginPath();
+              ctx.moveTo(ax, ay);
+              ctx.lineTo(ax - Math.cos(tangent - 0.55) * head, ay - Math.sin(tangent - 0.55) * head);
+              ctx.lineTo(ax - Math.cos(tangent + 0.55) * head, ay - Math.sin(tangent + 0.55) * head);
+              ctx.closePath();
+              ctx.fill();
+            } else {
+              const startAngle = Math.PI * 0.65;
+              const endAngle = -Math.PI * 0.15;
+              ctx.beginPath();
+              ctx.arc(cx, cy, r, startAngle, endAngle, false);
+              ctx.stroke();
+
+              const ax = cx + Math.cos(endAngle) * r;
+              const ay = cy + Math.sin(endAngle) * r;
+              const tangent = endAngle + Math.PI / 2;
+              const head = r * 0.56;
+              ctx.beginPath();
+              ctx.moveTo(ax, ay);
+              ctx.lineTo(ax - Math.cos(tangent - 0.55) * head, ay - Math.sin(tangent - 0.55) * head);
+              ctx.lineTo(ax - Math.cos(tangent + 0.55) * head, ay - Math.sin(tangent + 0.55) * head);
+              ctx.closePath();
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          drawCargoStation(ctx, px, py, size, cargoType, kind) {
+            const cx = px + size / 2;
+            const cy = py + size / 2;
+            const inset = Math.max(3, Math.round(size * 0.08));
+            const inner = size - inset * 2;
+            const isCoal = cargoType === 'coal';
+            const accent = isCoal ? '#64748B' : '#3B82F6';
+            const borderBright = isCoal ? '#CBD5E1' : '#93C5FD';
+            const fillTint = isCoal ? 'rgba(100, 116, 139, 0.28)' : 'rgba(59, 130, 246, 0.24)';
+
+            ctx.save();
+            if (kind === 'terminal') {
+              // Terminal (aflevering): markant målramme + ned-pil
+              ctx.fillStyle = fillTint;
+              this.roundRect(ctx, px + inset, py + inset, inner, inner, 6);
+              ctx.fill();
+              ctx.strokeStyle = isCoal ? '#94A3B8' : '#3B82F6';
+              ctx.lineWidth = Math.max(2.2, size * 0.068);
+              this.roundRect(ctx, px + inset, py + inset, inner, inner, 6);
+              ctx.stroke();
+
+              // Hjørne-indikatorer for terminal-zone
+              ctx.fillStyle = borderBright;
+              const badgeR = Math.max(5.5, size * 0.16);
+              ctx.beginPath();
+              ctx.arc(cx, cy + size * 0.04, badgeR, 0, Math.PI * 2);
+              ctx.fillStyle = isCoal ? '#334155' : '#1D4ED8';
+              ctx.fill();
+              ctx.strokeStyle = borderBright;
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+
+              // Ned-pil (aflevering)
+              this.drawVerticalArrow(ctx, cx, cy + size * 0.04, size * 0.14, 'down', '#F8FAFC');
+            } else {
+              // Depot (afhentning): godssymbol (kulbunke eller blå container) + op-pil
+              ctx.fillStyle = isCoal ? 'rgba(30, 41, 59, 0.92)' : 'rgba(23, 37, 84, 0.9)';
+              this.roundRect(ctx, px + inset, py + inset, inner, inner, 6);
+              ctx.fill();
+              ctx.strokeStyle = accent;
+              ctx.lineWidth = Math.max(1.8, size * 0.055);
+              this.roundRect(ctx, px + inset, py + inset, inner, inner, 6);
+              ctx.stroke();
+
+              if (isCoal) {
+                // Kulbunke (mørkegrå/sort krystallinsk bunke)
+                const baseW = inner * 0.66;
+                const baseY = cy + inner * 0.26;
+                ctx.fillStyle = '#334155';
+                ctx.beginPath();
+                ctx.moveTo(cx - baseW / 2, baseY);
+                ctx.lineTo(cx - baseW * 0.28, cy - inner * 0.08);
+                ctx.lineTo(cx, cy - inner * 0.2);
+                ctx.lineTo(cx + baseW * 0.3, cy - inner * 0.06);
+                ctx.lineTo(cx + baseW / 2, baseY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#94A3B8';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                // Facetter på kulbunken
+                ctx.fillStyle = '#0F172A';
+                ctx.beginPath();
+                ctx.arc(cx - baseW * 0.14, baseY - inner * 0.11, Math.max(2, size * 0.06), 0, Math.PI * 2);
+                ctx.arc(cx + baseW * 0.14, baseY - inner * 0.09, Math.max(2, size * 0.055), 0, Math.PI * 2);
+                ctx.fill();
+              } else {
+                // Blå fragtcontainer med ribber
+                const cw = inner * 0.66;
+                const ch = inner * 0.44;
+                const rx = cx - cw / 2;
+                const ry = cy - ch / 2 + inner * 0.08;
+                ctx.fillStyle = '#3B82F6';
+                this.roundRect(ctx, rx, ry, cw, ch, 3);
+                ctx.fill();
+                ctx.strokeStyle = '#1E3A8A';
+                ctx.lineWidth = Math.max(1.2, size * 0.032);
+                for (let i = 1; i <= 3; i++) {
+                  const gxLine = rx + (cw * i) / 4;
+                  ctx.beginPath();
+                  ctx.moveTo(gxLine, ry + 2);
+                  ctx.lineTo(gxLine, ry + ch - 2);
+                  ctx.stroke();
+                }
+                ctx.strokeStyle = '#BFDBFE';
+                ctx.lineWidth = 1.2;
+                this.roundRect(ctx, rx, ry, cw, ch, 3);
+                ctx.stroke();
+              }
+
+              // Op-pil øverst i depotet (afhentning)
+              this.drawVerticalArrow(ctx, cx, py + inset + inner * 0.2, size * 0.11, 'up', borderBright);
+            }
+            ctx.restore();
+          }
+
+          drawVerticalArrow(ctx, cx, cy, r, dir, color) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = Math.max(1.8, r * 0.36);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            const sign = dir === 'up' ? -1 : 1;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - sign * r * 0.85);
+            ctx.lineTo(cx, cy + sign * r * 0.65);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(cx, cy + sign * r * 0.95);
+            ctx.lineTo(cx - r * 0.72, cy + sign * r * 0.12);
+            ctx.lineTo(cx + r * 0.72, cy + sign * r * 0.12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          drawCargoWagon(ctx, wagonTile, locoTile, tileSize, cargoType = 'generic') {
+            const wx = (wagonTile.x + 0.5) * tileSize;
+            const wy = (wagonTile.y + 0.5) * tileSize;
+            const lx = (locoTile.x + 0.5) * tileSize;
+            const ly = (locoTile.y + 0.5) * tileSize;
+            const angle = Math.atan2(ly - wy, lx - wx);
+
+            ctx.save();
+            // Koblingsstang mellem godsvogn og lokomotiv
+            ctx.strokeStyle = '#94A3B8';
+            ctx.lineWidth = Math.max(2.5, tileSize * 0.08);
+            ctx.beginPath();
+            ctx.moveTo(wx, wy);
+            ctx.lineTo(lx, ly);
+            ctx.stroke();
+
+            // Selve godsvognen
+            ctx.translate(wx, wy);
+            ctx.rotate(angle);
+            const w = tileSize * 0.66;
+            const h = tileSize * 0.48;
+
+            ctx.fillStyle = '#0F172A';
+            this.roundRect(ctx, -w / 2, -h / 2, w, h, 4);
+            ctx.fill();
+            ctx.strokeStyle = cargoType === 'container' ? '#93C5FD' : '#CBD5E1';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            const cw = w * 0.8;
+            const ch = h * 0.74;
+
+            if (cargoType === 'coal') {
+              // Kulvogn: mørkegrå/sort kulbunke i stålramme (#64748b)
+              ctx.fillStyle = '#475569';
+              this.roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 2.5);
+              ctx.fill();
+              ctx.fillStyle = '#1E293B';
+              ctx.beginPath();
+              ctx.ellipse(-cw * 0.16, 0, cw * 0.22, ch * 0.36, 0, 0, Math.PI * 2);
+              ctx.ellipse(cw * 0.15, -ch * 0.06, cw * 0.24, ch * 0.34, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#94A3B8';
+              ctx.beginPath();
+              ctx.arc(-cw * 0.1, -ch * 0.1, Math.max(1.4, tileSize * 0.035), 0, Math.PI * 2);
+              ctx.arc(cw * 0.14, ch * 0.06, Math.max(1.4, tileSize * 0.032), 0, Math.PI * 2);
+              ctx.fill();
+            } else if (cargoType === 'container') {
+              // Containervogn: klar blå container med ribber (#3b82f6)
+              ctx.fillStyle = '#3B82F6';
+              this.roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 2.5);
+              ctx.fill();
+              ctx.strokeStyle = '#1E3A8A';
+              ctx.lineWidth = 1.1;
+              ctx.beginPath();
+              ctx.moveTo(-cw * 0.18, -ch / 2 + 1);
+              ctx.lineTo(-cw * 0.18, ch / 2 - 1);
+              ctx.moveTo(cw * 0.18, -ch / 2 + 1);
+              ctx.lineTo(cw * 0.18, ch / 2 - 1);
+              ctx.stroke();
+            } else {
+              // Generisk ravfarvet fragtcontainer
+              ctx.fillStyle = '#F59E0B';
+              this.roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 2.5);
+              ctx.fill();
+              ctx.strokeStyle = '#78350F';
+              ctx.lineWidth = 1.1;
+              ctx.beginPath();
+              ctx.moveTo(-cw * 0.16, -ch / 2 + 1);
+              ctx.lineTo(-cw * 0.16, ch / 2 - 1);
+              ctx.moveTo(cw * 0.16, -ch / 2 + 1);
+              ctx.lineTo(cw * 0.16, ch / 2 - 1);
+              ctx.stroke();
+            }
+
+            ctx.restore();
+          }
+
+          drawLocomotive(ctx, robot, tileSize, hasFault, isWin, cargoType = 'none') {
+            const cx = (robot.x + 0.5) * tileSize;
+            const cy = (robot.y + 0.5) * tileSize;
+            const angle = DIRECTIONS[robot.dir].angle;
+
+            const len = tileSize * 0.76;
+            const wid = tileSize * 0.54;
+            const halfL = len / 2;
+            const halfW = wid / 2;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(angle);
+
+            // 1. Frontlygte-lyskegle fremad langs sporet (gør retningen 100% tydelig)
+            if (!hasFault) {
+              const cone = ctx.createLinearGradient(halfL, 0, halfL + tileSize * 0.72, 0);
+              cone.addColorStop(0, 'rgba(254, 240, 138, 0.36)');
+              cone.addColorStop(1, 'rgba(254, 240, 138, 0)');
+              ctx.fillStyle = cone;
+              ctx.beginPath();
+              ctx.moveTo(halfL - 1, -halfW * 0.42);
+              ctx.lineTo(halfL + tileSize * 0.72, -halfW * 1.15);
+              ctx.lineTo(halfL + tileSize * 0.72, halfW * 1.15);
+              ctx.lineTo(halfL - 1, halfW * 0.42);
+              ctx.closePath();
+              ctx.fill();
+            }
+
+            // 2. Lokomotivets hovedkarosseri (top-down)
+            ctx.fillStyle = hasFault ? '#DC2626' : '#2563EB';
+            this.roundRect(ctx, -halfL, -halfW, len, wid, 5);
+            ctx.fill();
+            ctx.strokeStyle = isWin ? '#A7F3D0' : '#F8FAFC';
+            ctx.lineWidth = Math.max(1.8, tileSize * 0.048);
+            ctx.stroke();
+
+            // 3. Forende / motorhjelm-stribe og forrude
+            ctx.fillStyle = '#0F172A';
+            this.roundRect(ctx, halfL * 0.1, -halfW * 0.68, len * 0.22, wid * 0.68, 2);
+            ctx.fill();
+
+            // 4. Førerhus-tag med tydelig gods-indikator i godsets farve
+            let roofFill = '#1E293B';
+            let roofStroke = '#64748B';
+            if (cargoType === 'coal') {
+              roofFill = '#475569';
+              roofStroke = '#E2E8F0';
+            } else if (cargoType === 'container') {
+              roofFill = '#3B82F6';
+              roofStroke = '#BFDBFE';
+            } else if (cargoType === 'generic') {
+              roofFill = '#F59E0B';
+              roofStroke = '#FEF08A';
+            }
+            ctx.fillStyle = roofFill;
+            this.roundRect(ctx, -halfL * 0.78, -halfW * 0.68, len * 0.44, wid * 0.68, 3);
+            ctx.fill();
+            ctx.strokeStyle = roofStroke;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            // 5. Tydelig varmhvid frontlygte på næsen af lokomotivet
+            ctx.fillStyle = hasFault ? '#FCA5A5' : '#FEF08A';
+            ctx.beginPath();
+            ctx.arc(halfL - 1.5, 0, Math.max(2.6, tileSize * 0.085), 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+          }
+
+          roundRect(ctx, x, y, w, h, radius) {
+            const r = Math.min(radius, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+          }
+        }
+
+        /* ============================================================================
+         * 4. BLOCKLY-KONFIGURATION (dansk jernbanesprog, værktøjskasse og async JS-generator)
+         * ============================================================================ */
+        function getJsGenerator() {
+          const jsGen =
+            (global.javascript && global.javascript.javascriptGenerator) ||
+            (global.Blockly && global.Blockly.JavaScript);
+          const jsOrder = (global.javascript && global.javascript.Order) || {
+            ATOMIC: 0,
+            LOGICAL_NOT: 4.4,
+            NONE: 99,
+          };
+          return { jsGen, jsOrder };
+        }
+
+        function registerBlocksAndGenerators() {
+          const Blockly = global.Blockly;
+          const { jsGen, jsOrder } = getJsGenerator();
+
+          const MOVE_COLOR = '#2563EB';
+          const SENSOR_COLOR = '#0D9488';
+          const CONTROL_COLOR = '#D97706';
+          const LOGIC_COLOR = '#7C3AED';
+
+          Blockly.defineBlocksWithJsonArray([
+            // --- Bevægelse / Togstyring ---
+            {
+              type: 'move_forward',
+              message0: 'Kør 1 felt frem',
+              previousStatement: null,
+              nextStatement: null,
+              colour: MOVE_COLOR,
+              tooltip: 'Kører lokomotivet ét felt frem langs sporet.',
+            },
+            {
+              type: 'turn_left',
+              message0: 'Skift spor venstre',
+              previousStatement: null,
+              nextStatement: null,
+              colour: MOVE_COLOR,
+              tooltip: 'Drejer lokomotivet 90 grader til venstre ved et sporskifte.',
+            },
+            {
+              type: 'turn_right',
+              message0: 'Skift spor højre',
+              previousStatement: null,
+              nextStatement: null,
+              colour: MOVE_COLOR,
+              tooltip: 'Drejer lokomotivet 90 grader til højre ved et sporskifte.',
+            },
+            {
+              type: 'action_pickup',
+              message0: 'Læs gods på',
+              previousStatement: null,
+              nextStatement: null,
+              colour: MOVE_COLOR,
+              tooltip: 'Læsser gods (Kul, Container eller depotgods) på toget, når det holder ved et depot.',
+            },
+            {
+              type: 'action_unload',
+              message0: 'Aflæs gods',
+              previousStatement: null,
+              nextStatement: null,
+              colour: MOVE_COLOR,
+              tooltip: 'Afleverer togets last ved den matchende Kul- eller Container-terminal.',
+            },
+
+            // --- Sensorer (returnerer Boolean) ---
+            {
+              type: 'sensor_wall_ahead',
+              message0: 'Spor spærret foran?',
+              output: 'Boolean',
+              colour: SENSOR_COLOR,
+              tooltip: 'Returnerer sandt, hvis sporet direkte foran toget er spærret eller har lukket bom.',
+            },
+            {
+              type: 'sensor_wall_right',
+              message0: 'Spor spærret til højre?',
+              output: 'Boolean',
+              colour: SENSOR_COLOR,
+              tooltip: 'Returnerer sandt, hvis feltet til højre for toget er spærret.',
+            },
+            {
+              type: 'sensor_wall_left',
+              message0: 'Spor spærret til venstre?',
+              output: 'Boolean',
+              colour: SENSOR_COLOR,
+              tooltip: 'Returnerer sandt, hvis feltet til venstre for toget er spærret.',
+            },
+            {
+              type: 'sensor_at_goal',
+              message0: 'Ved endestation?',
+              output: 'Boolean',
+              colour: SENSOR_COLOR,
+              tooltip: 'Returnerer sandt, hvis lokomotivet holder ved den grønne endestation.',
+            },
+            {
+              type: 'sensor_on_color',
+              message0: 'På %1 signalfelt?',
+              args0: [
+                {
+                  type: 'field_dropdown',
+                  name: 'COLOR',
+                  options: [
+                    ['blåt', 'blue'],
+                    ['gult', 'yellow'],
+                  ],
+                },
+              ],
+              output: 'Boolean',
+              colour: SENSOR_COLOR,
+              tooltip: 'Returnerer sandt, hvis toget holder på et signalfelt med den valgte farve.',
+            },
+            {
+              type: 'sensor_has_key',
+              message0: 'Har gods med?',
+              output: 'Boolean',
+              colour: SENSOR_COLOR,
+              tooltip: 'Returnerer sandt, hvis toget har læsset gods på.',
+            },
+            {
+              type: 'sensor_on_key',
+              message0: 'Ved godsdepot?',
+              output: 'Boolean',
+              colour: SENSOR_COLOR,
+              tooltip: 'Returnerer sandt, hvis lokomotivet holder ved et gods-, kul- eller container-depot.',
+            },
+            {
+              type: 'sensor_door_ahead',
+              message0: 'Bom foran?',
+              output: 'Boolean',
+              colour: SENSOR_COLOR,
+              tooltip: 'Returnerer sandt, hvis feltet lige foran toget har en jernbanebom.',
+            },
+            {
+              type: 'sensor_cargo_is',
+              message0: 'Last er %1 ?',
+              args0: [
+                {
+                  type: 'field_dropdown',
+                  name: 'CARGO',
+                  options: [
+                    ['Tom', 'none'],
+                    ['Kul', 'coal'],
+                    ['Container', 'container'],
+                  ],
+                },
+              ],
+              output: 'Boolean',
+              colour: SENSOR_COLOR,
+              tooltip: 'Returnerer sandt, hvis togets aktuelle last matcher det valgte.',
+            },
+            {
+              type: 'sensor_at_station',
+              message0: 'Ved %1 ?',
+              args0: [
+                {
+                  type: 'field_dropdown',
+                  name: 'STATION',
+                  options: [
+                    ['Kul-depot', 'coal_depot'],
+                    ['Container-depot', 'container_depot'],
+                    ['Kul-terminal', 'coal_terminal'],
+                    ['Container-terminal', 'container_terminal'],
+                  ],
+                },
+              ],
+              output: 'Boolean',
+              colour: SENSOR_COLOR,
+              tooltip: 'Returnerer sandt, hvis toget holder på det valgte depot eller den valgte terminal.',
+            },
+            {
+              type: 'sensor_all_orders_done',
+              message0: 'Alle ordrer løst?',
+              output: 'Boolean',
+              colour: SENSOR_COLOR,
+              tooltip: 'Returnerer sandt, når alle banens leveringsordrer (Kul og Container) er opfyldt.',
+            },
+
+            // --- Styring ---
+            {
+              type: 'ctrl_repeat_times',
+              message0: 'Gentag %1 gange',
+              args0: [
+                {
+                  type: 'field_number',
+                  name: 'TIMES',
+                  value: 2,
+                  min: 1,
+                  max: 100,
+                  precision: 1,
+                },
+              ],
+              message1: '%1',
+              args1: [{ type: 'input_statement', name: 'DO' }],
+              previousStatement: null,
+              nextStatement: null,
+              colour: CONTROL_COLOR,
+              tooltip: 'Gentager blokkene indeni et bestemt antal gange.',
+            },
+            {
+              type: 'ctrl_repeat_until',
+              message0: 'Gentag indtil %1',
+              args0: [{ type: 'input_value', name: 'COND', check: 'Boolean' }],
+              message1: '%1',
+              args1: [{ type: 'input_statement', name: 'DO' }],
+              previousStatement: null,
+              nextStatement: null,
+              colour: CONTROL_COLOR,
+              tooltip: 'Gentager blokkene indeni, indtil betingelsen er sand.',
+            },
+            {
+              type: 'ctrl_if',
+              message0: 'Hvis %1 så',
+              args0: [{ type: 'input_value', name: 'COND', check: 'Boolean' }],
+              message1: '%1',
+              args1: [{ type: 'input_statement', name: 'DO' }],
+              previousStatement: null,
+              nextStatement: null,
+              colour: CONTROL_COLOR,
+              tooltip: 'Udfører blokkene indeni, hvis betingelsen er sand.',
+            },
+            {
+              type: 'ctrl_if_else',
+              message0: 'Hvis %1 så',
+              args0: [{ type: 'input_value', name: 'COND', check: 'Boolean' }],
+              message1: '%1',
+              args1: [{ type: 'input_statement', name: 'DO' }],
+              message2: 'ellers',
+              message3: '%1',
+              args3: [{ type: 'input_statement', name: 'ELSE' }],
+              previousStatement: null,
+              nextStatement: null,
+              colour: CONTROL_COLOR,
+              tooltip: 'Udfører første del hvis betingelsen er sand, ellers den anden del.',
+            },
+            {
+              type: 'logic_operation_custom',
+              message0: '%1 %2 %3',
+              args0: [
+                { type: 'input_value', name: 'A', check: 'Boolean' },
+                {
+                  type: 'field_dropdown',
+                  name: 'OP',
+                  options: [
+                    ['OG', 'AND'],
+                    ['ELLER', 'OR'],
+                  ],
+                },
+                { type: 'input_value', name: 'B', check: 'Boolean' },
+              ],
+              inputsInline: true,
+              output: 'Boolean',
+              colour: LOGIC_COLOR,
+              tooltip: 'Kombinerer to betingelser med OG (begge sande) eller ELLER (mindst én sand).',
+            },
+            {
+              type: 'logic_not_custom',
+              message0: 'ikke %1',
+              args0: [{ type: 'input_value', name: 'BOOL', check: 'Boolean' }],
+              output: 'Boolean',
+              colour: LOGIC_COLOR,
+              tooltip: 'Vender en betingelse om (sand bliver falsk, og falsk bliver sand).',
+            },
+          ]);
+
+          const target = jsGen.forBlock || jsGen;
+
+          target['move_forward'] = function (block) {
+            return `await __api.moveForward(${JSON.stringify(block.id)});\n`;
+          };
+          target['turn_left'] = function (block) {
+            return `await __api.turnLeft(${JSON.stringify(block.id)});\n`;
+          };
+          target['turn_right'] = function (block) {
+            return `await __api.turnRight(${JSON.stringify(block.id)});\n`;
+          };
+          target['action_pickup'] = function (block) {
+            return `await __api.pickup(${JSON.stringify(block.id)});\n`;
+          };
+          target['action_unload'] = function (block) {
+            return `await __api.unload(${JSON.stringify(block.id)});\n`;
+          };
+
+          target['sensor_wall_ahead'] = function (block) {
+            return [`(await __api.sense("wall_ahead", ${JSON.stringify(block.id)}))`, jsOrder.ATOMIC];
+          };
+          target['sensor_wall_right'] = function (block) {
+            return [`(await __api.sense("wall_right", ${JSON.stringify(block.id)}))`, jsOrder.ATOMIC];
+          };
+          target['sensor_wall_left'] = function (block) {
+            return [`(await __api.sense("wall_left", ${JSON.stringify(block.id)}))`, jsOrder.ATOMIC];
+          };
+          target['sensor_at_goal'] = function (block) {
+            return [`(await __api.sense("at_goal", ${JSON.stringify(block.id)}))`, jsOrder.ATOMIC];
+          };
+          target['sensor_on_color'] = function (block) {
+            const color = block.getFieldValue('COLOR') || 'blue';
+            const sensorKey = color === 'yellow' ? 'on_yellow' : 'on_blue';
+            return [`(await __api.sense(${JSON.stringify(sensorKey)}, ${JSON.stringify(block.id)}))`, jsOrder.ATOMIC];
+          };
+          target['sensor_has_key'] = function (block) {
+            return [`(await __api.sense("has_key", ${JSON.stringify(block.id)}))`, jsOrder.ATOMIC];
+          };
+          target['sensor_on_key'] = function (block) {
+            return [`(await __api.sense("on_key", ${JSON.stringify(block.id)}))`, jsOrder.ATOMIC];
+          };
+          target['sensor_door_ahead'] = function (block) {
+            return [`(await __api.sense("door_ahead", ${JSON.stringify(block.id)}))`, jsOrder.ATOMIC];
+          };
+          target['sensor_cargo_is'] = function (block) {
+            const cargo = block.getFieldValue('CARGO') || 'none';
+            return [
+              `(await __api.sense(${JSON.stringify('cargo_' + cargo)}, ${JSON.stringify(block.id)}))`,
+              jsOrder.ATOMIC,
+            ];
+          };
+          target['sensor_at_station'] = function (block) {
+            const station = block.getFieldValue('STATION') || 'coal_depot';
+            return [
+              `(await __api.sense(${JSON.stringify('at_' + station)}, ${JSON.stringify(block.id)}))`,
+              jsOrder.ATOMIC,
+            ];
+          };
+          target['sensor_all_orders_done'] = function (block) {
+            return [`(await __api.sense("all_orders_done", ${JSON.stringify(block.id)}))`, jsOrder.ATOMIC];
+          };
+
+          target['logic_operation_custom'] = function (block, generator) {
+            const op = block.getFieldValue('OP') === 'OR' ? '||' : '&&';
+            const left = generator.valueToCode(block, 'A', jsOrder.NONE) || 'false';
+            const right = generator.valueToCode(block, 'B', jsOrder.NONE) || 'false';
+            return [`((${left}) ${op} (${right}))`, jsOrder.ATOMIC];
+          };
+
+          target['logic_not_custom'] = function (block, generator) {
+            const inner = generator.valueToCode(block, 'BOOL', jsOrder.LOGICAL_NOT) || 'false';
+            return [`(!(${inner}))`, jsOrder.ATOMIC];
+          };
+
+          target['ctrl_repeat_times'] = function (block, generator) {
+            const times = Math.max(0, Math.min(150, parseInt(block.getFieldValue('TIMES'), 10) || 0));
+            const branch = generator.statementToCode(block, 'DO');
+            const varName = '__i_' + block.id.replace(/[^a-zA-Z0-9_]/g, '_');
+            return (
+              `for (let ${varName} = 0; ${varName} < ${times}; ${varName}++) {\n` +
+              `  await __api.tickLoop(${JSON.stringify(block.id)});\n` +
+              `${branch}` +
+              `}\n`
+            );
+          };
+
+          target['ctrl_repeat_until'] = function (block, generator) {
+            const cond = generator.valueToCode(block, 'COND', jsOrder.NONE);
+            if (!cond) {
+              return `await __api.missingCondition(${JSON.stringify(block.id)}, "Gentag indtil");\n`;
+            }
+            const branch = generator.statementToCode(block, 'DO');
+            return (
+              `while (!(await __api.checkCondition(${JSON.stringify(block.id)}, async () => Boolean(${cond})))) {\n` +
+              `  await __api.tickLoop(${JSON.stringify(block.id)});\n` +
+              `${branch}` +
+              `}\n`
+            );
+          };
+
+          target['ctrl_if'] = function (block, generator) {
+            const cond = generator.valueToCode(block, 'COND', jsOrder.NONE);
+            if (!cond) {
+              return `await __api.missingCondition(${JSON.stringify(block.id)}, "Hvis");\n`;
+            }
+            const branch = generator.statementToCode(block, 'DO');
+            return `if (await __api.checkCondition(${JSON.stringify(block.id)}, async () => Boolean(${cond}))) {\n${branch}}\n`;
+          };
+
+          target['ctrl_if_else'] = function (block, generator) {
+            const cond = generator.valueToCode(block, 'COND', jsOrder.NONE);
+            if (!cond) {
+              return `await __api.missingCondition(${JSON.stringify(block.id)}, "Hvis / ellers");\n`;
+            }
+            const branchDo = generator.statementToCode(block, 'DO');
+            const branchElse = generator.statementToCode(block, 'ELSE');
+            return (
+              `if (await __api.checkCondition(${JSON.stringify(block.id)}, async () => Boolean(${cond}))) {\n` +
+              `${branchDo}` +
+              `} else {\n` +
+              `${branchElse}` +
+              `}\n`
+            );
+          };
+
+          // Asynkrone funktioner for Blocklys indbyggede "Mine blokke" (PROCEDURE)
+          target['procedures_defnoreturn'] = function (block, generator) {
+            const funcName = generator.getProcedureName(block.getFieldValue('NAME'));
+            const branch = generator.statementToCode(block, 'STACK');
+            const args = [];
+            const vars = block.getVars ? block.getVars() : [];
+            for (let i = 0; i < vars.length; i++) {
+              args[i] = generator.getVariableName(vars[i]);
+            }
+            let code =
+              `async function ${funcName}(${args.join(', ')}) {\n` +
+              `  await __api.tickLoop(${JSON.stringify(block.id)});\n` +
+              `${branch}` +
+              `}\n`;
+            code = generator.scrub_(block, code);
+            generator.definitions_['%' + funcName] = code;
+            return null;
+          };
+
+          target['procedures_callnoreturn'] = function (block, generator) {
+            const funcName = generator.getProcedureName(block.getFieldValue('NAME'));
+            const args = [];
+            const vars = block.getVars ? block.getVars() : [];
+            for (let i = 0; i < vars.length; i++) {
+              args[i] = generator.valueToCode(block, 'ARG' + i, jsOrder.NONE) || 'null';
+            }
+            return (
+              `await __api.highlightCall(${JSON.stringify(block.id)});\n` +
+              `await ${funcName}(${args.join(', ')});\n`
+            );
+          };
+        }
+
+        const MASTER_TOOLBOX_CATEGORIES = [
+          {
+            id: 'movement',
+            aliases: ['movement', 'bevægelse', 'bevaegelse', 'handlinger'],
+            category: {
+              kind: 'category',
+              name: 'Bevægelse',
+              colour: '#3B82F6',
+              contents: [
+                { kind: 'block', type: 'move_forward' },
+                { kind: 'block', type: 'turn_left' },
+                { kind: 'block', type: 'turn_right' },
+                { kind: 'block', type: 'action_pickup' },
+                { kind: 'block', type: 'action_unload' },
+              ],
+            },
+          },
+          {
+            id: 'sensors',
+            aliases: ['sensors', 'sensorer'],
+            category: {
+              kind: 'category',
+              name: 'Sensorer',
+              colour: '#14B8A6',
+              contents: [
+                { kind: 'block', type: 'sensor_wall_ahead' },
+                { kind: 'block', type: 'sensor_wall_right' },
+                { kind: 'block', type: 'sensor_wall_left' },
+                { kind: 'block', type: 'sensor_at_goal' },
+                { kind: 'block', type: 'sensor_on_color' },
+                { kind: 'block', type: 'sensor_has_key' },
+                { kind: 'block', type: 'sensor_on_key' },
+                { kind: 'block', type: 'sensor_door_ahead' },
+                { kind: 'block', type: 'sensor_cargo_is' },
+                { kind: 'block', type: 'sensor_at_station' },
+                { kind: 'block', type: 'sensor_all_orders_done' },
+              ],
+            },
+          },
+          {
+            id: 'control',
+            aliases: ['control', 'styring', 'logik'],
+            category: {
+              kind: 'category',
+              name: 'Styring',
+              colour: '#F59E0B',
+              contents: [
+                { kind: 'block', type: 'ctrl_repeat_times' },
+                { kind: 'block', type: 'ctrl_repeat_until' },
+                { kind: 'block', type: 'ctrl_if' },
+                { kind: 'block', type: 'ctrl_if_else' },
+                { kind: 'block', type: 'logic_operation_custom' },
+                { kind: 'block', type: 'logic_not_custom' },
+              ],
+            },
+          },
+          {
+            id: 'procedures',
+            aliases: ['procedures', 'procedure', 'funktioner', 'mine blokke'],
+            category: {
+              kind: 'category',
+              name: 'Mine blokke',
+              colour: '#8B5CF6',
+              custom: 'PROCEDURE',
+            },
+          },
+        ];
+
+        function buildToolboxForLevel(level) {
+          if (level && level.toolboxConfig && typeof level.toolboxConfig === 'object') {
+            return level.toolboxConfig;
+          }
+          if (level && Array.isArray(level.allowedCategories) && level.allowedCategories.length > 0) {
+            const wanted = new Set(level.allowedCategories.map((c) => String(c).trim().toLowerCase()));
+            const filtered = MASTER_TOOLBOX_CATEGORIES.filter((entry) =>
+              entry.aliases.some((alias) => wanted.has(alias))
+            ).map((entry) => entry.category);
+            if (filtered.length > 0) {
+              return { kind: 'categoryToolbox', contents: filtered };
+            }
+          }
+          return {
+            kind: 'categoryToolbox',
+            contents: MASTER_TOOLBOX_CATEGORIES.map((entry) => entry.category),
+          };
+        }
+
+        const TOOLBOX_CONFIG = buildToolboxForLevel(null);
+
+        /* ============================================================================
+         * 5. ASYNKRON EKSEKVERINGSMOTOR (async/await, fremhævning, trin-tilstand, 150-grænse)
+         * ============================================================================ */
+        class ExecutionAbort extends Error {
+          constructor() {
+            super('ABORT');
+            this.isAbort = true;
+          }
+        }
+
+        class ExecutionFailure extends Error {
+          constructor(code, message, blockId = null) {
+            super(message);
+            this.isFailure = true;
+            this.code = code;
+            this.blockId = blockId;
+          }
+        }
+
+        class AsyncRunner {
+          constructor({ getDelayMs, onHighlight, onStateRender, onStepWait, onSound }) {
+            this.getDelayMs = getDelayMs;
+            this.onHighlight = onHighlight;
+            this.onStateRender = onStateRender;
+            this.onStepWait = onStepWait;
+            this.onSound = onSound || (() => {});
+
+            this.runToken = 0;
+            this.stepMode = false;
+            this.isRunning = false;
+            this.pendingResume = null;
+            this.pendingTimer = null;
+          }
+
+          abort() {
+            this.runToken += 1;
+            this.isRunning = false;
+            if (this.pendingTimer) {
+              clearTimeout(this.pendingTimer);
+              this.pendingTimer = null;
+            }
+            if (this.pendingResume) {
+              const reject = this.pendingResume.reject;
+              this.pendingResume = null;
+              reject(new ExecutionAbort());
+            }
+            this.onHighlight(null);
+          }
+
+          resumeContinuous() {
+            this.stepMode = false;
+            if (this.pendingResume) {
+              const resolve = this.pendingResume.resolve;
+              this.pendingResume = null;
+              resolve();
+            }
+          }
+
+          advanceOneStep() {
+            this.stepMode = true;
+            if (this.pendingResume) {
+              const resolve = this.pendingResume.resolve;
+              this.pendingResume = null;
+              resolve();
+            }
+          }
+
+          waitOrStep(token) {
+            if (token !== this.runToken) {
+              return Promise.reject(new ExecutionAbort());
+            }
+            if (this.stepMode) {
+              this.onStepWait();
+              return new Promise((resolve, reject) => {
+                this.pendingResume = { resolve, reject };
+              });
+            }
+            return new Promise((resolve, reject) => {
+              const delay = this.getDelayMs();
+              this.pendingResume = { resolve, reject };
+              this.pendingTimer = setTimeout(() => {
+                this.pendingTimer = null;
+                if (token !== this.runToken) {
+                  this.pendingResume = null;
+                  reject(new ExecutionAbort());
+                } else {
+                  this.pendingResume = null;
+                  resolve();
+                }
+              }, delay);
+            });
+          }
+
+          async executeCodeOnEngine(code, engine, { stepMode = false, token }) {
+            this.stepMode = stepMode;
+            this.isRunning = true;
+
+            const ensureActive = () => {
+              if (token !== this.runToken) {
+                throw new ExecutionAbort();
+              }
+            };
+
+            const api = {
+              moveForward: async (blockId) => {
+                ensureActive();
+                this.onHighlight(blockId);
+                const res = engine.moveForward();
+                this.onStateRender(engine);
+                if (!res.ok) {
+                  this.onSound('error');
+                  if (res.reason === 'step_limit') {
+                    throw new ExecutionFailure(
+                      'step_limit',
+                      `Sikkerhedsgrænse nået (maks. ${MAX_STEPS} skridt). Tjek om du har en uendelig løkke.`,
+                      blockId
+                    );
+                  }
+                  if (res.reason === 'locked_door') {
+                    throw new ExecutionFailure(
+                      'locked_door',
+                      'Bommen er nede! Hent godset på sidesporet med «Læs gods på» først.',
+                      blockId
+                    );
+                  }
+                  if (res.reason === 'abyss_fall') {
+                    throw new ExecutionFailure(
+                      'abyss_fall',
+                      `Toget afsporede! Kørte af sporet ved felt (${res.x}, ${res.y}).`,
+                      blockId
+                    );
+                  }
+                  throw new ExecutionFailure(
+                    'wall_collision',
+                    `Kollision! Sporet er spærret ved felt (${res.x}, ${res.y}).`,
+                    blockId
+                  );
+                }
+                if (res.collectedCell) {
+                  this.onSound('parcel');
+                } else {
+                  this.onSound('step');
+                }
+                await this.waitOrStep(token);
+              },
+
+              turnLeft: async (blockId) => {
+                ensureActive();
+                this.onHighlight(blockId);
+                const res = engine.turnLeft();
+                this.onStateRender(engine);
+                if (!res.ok) {
+                  this.onSound('error');
+                  throw new ExecutionFailure(
+                    'step_limit',
+                    `Sikkerhedsgrænse nået (maks. ${MAX_STEPS} skridt). Tjek om du har en uendelig løkke.`,
+                    blockId
+                  );
+                }
+                this.onSound('step');
+                await this.waitOrStep(token);
+              },
+
+              turnRight: async (blockId) => {
+                ensureActive();
+                this.onHighlight(blockId);
+                const res = engine.turnRight();
+                this.onStateRender(engine);
+                if (!res.ok) {
+                  this.onSound('error');
+                  throw new ExecutionFailure(
+                    'step_limit',
+                    `Sikkerhedsgrænse nået (maks. ${MAX_STEPS} skridt). Tjek om du har en uendelig løkke.`,
+                    blockId
+                  );
+                }
+                this.onSound('step');
+                await this.waitOrStep(token);
+              },
+
+              pickup: async (blockId) => {
+                ensureActive();
+                this.onHighlight(blockId);
+                const res = engine.pickup();
+                this.onStateRender(engine);
+                if (!res.ok) {
+                  this.onSound('error');
+                  throw new ExecutionFailure(
+                    'step_limit',
+                    `Sikkerhedsgrænse nået (maks. ${MAX_STEPS} skridt). Tjek om du har en uendelig løkke.`,
+                    blockId
+                  );
+                }
+                if (res.pickedKey || res.pickedCargo) {
+                  this.onSound('cargo');
+                } else {
+                  this.onSound('step');
+                }
+                await this.waitOrStep(token);
+              },
+
+              unload: async (blockId) => {
+                ensureActive();
+                this.onHighlight(blockId);
+                const res = engine.unload();
+                this.onStateRender(engine);
+                if (!res.ok) {
+                  this.onSound('error');
+                  if (res.reason === 'step_limit') {
+                    throw new ExecutionFailure(
+                      'step_limit',
+                      `Sikkerhedsgrænse nået (maks. ${MAX_STEPS} skridt). Tjek om du har en uendelig løkke.`,
+                      blockId
+                    );
+                  }
+                  if (res.reason === 'wrong_terminal') {
+                    const cargoName = res.cargo === 'coal' ? 'Kul' : 'Container';
+                    const termName = res.expected === 'coal' ? 'Kul-terminalen' : 'Container-terminalen';
+                    throw new ExecutionFailure(
+                      'wrong_terminal',
+                      `Forkert terminal! ${cargoName} kan ikke aflæsses ved ${termName}.`,
+                      blockId
+                    );
+                  }
+                }
+                if (res.unloaded) {
+                  this.onSound('parcel');
+                } else {
+                  this.onSound('step');
+                }
+                await this.waitOrStep(token);
+              },
+
+              highlightCall: async (blockId) => {
+                ensureActive();
+                this.onHighlight(blockId);
+              },
+
+              sense: async (sensorType, blockId) => {
+                ensureActive();
+                this.onHighlight(blockId);
+                return engine.sense(sensorType);
+              },
+
+              checkCondition: async (blockId, evalFn) => {
+                ensureActive();
+                this.onHighlight(blockId);
+                return Boolean(await evalFn());
+              },
+
+              tickLoop: async (blockId) => {
+                ensureActive();
+                this.onHighlight(blockId);
+                const res = engine.registerLoopTick();
+                if (!res.ok) {
+                  this.onSound('error');
+                  throw new ExecutionFailure(
+                    'step_limit',
+                    `Sikkerhedsgrænse nået (maks. ${MAX_STEPS} skridt). Tjek om du har en uendelig løkke.`,
+                    blockId
+                  );
+                }
+                await new Promise((r) => setTimeout(r, 0));
+                ensureActive();
+              },
+
+              missingCondition: async (blockId, label) => {
+                ensureActive();
+                this.onHighlight(blockId);
+                this.onSound('error');
+                throw new ExecutionFailure(
+                  'missing_condition',
+                  `Mangler betingelse: Sæt en sensor-blok ind i «${label}».`,
+                  blockId
+                );
+              },
+            };
+
+            const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+            const compiled = new AsyncFunction('__api', code);
+
+            try {
+              await compiled(api);
+              ensureActive();
+
+              // 1. Baner med endestation ('G')
+              if (engine.hasGoalTile) {
+                if (engine.isAtGoal()) {
+                  if (!engine.hasAllCells()) {
+                    const missing = engine.totalCells - engine.collectedCells.size;
+                    this.onSound('error');
+                    return {
+                      won: false,
+                      code: 'missing_cells',
+                      steps: engine.steps,
+                      message: `Toget nåede endestationen, men mangler stadig ${missing} ud af ${engine.totalCells} postpakker.`,
+                    };
+                  }
+                  if (!engine.areAllOrdersComplete()) {
+                    this.onSound('error');
+                    return {
+                      won: false,
+                      code: 'missing_orders',
+                      steps: engine.steps,
+                      message: `Toget nåede endestationen, men mangler stadig ordrer: ${engine.getMissingOrdersText()}.`,
+                    };
+                  }
+                  return { won: true, steps: engine.steps };
+                }
+                this.onSound('error');
+                return {
+                  won: false,
+                  code: 'not_at_goal',
+                  steps: engine.steps,
+                  message: 'Programmet sluttede, før toget nåede endestationen.',
+                };
+              }
+
+              // 2. Logistik- og sorteringsbaner med leveringsordrer (Bane 6–8)
+              if (engine.hasCargoOrders) {
+                if (!engine.areAllOrdersComplete()) {
+                  this.onSound('error');
+                  return {
+                    won: false,
+                    code: 'missing_orders',
+                    steps: engine.steps,
+                    message: `Programmet sluttede, før alle ordrer blev løst (mangler: ${engine.getMissingOrdersText()}).`,
+                  };
+                }
+                if (!engine.hasAllCells()) {
+                  const missing = engine.totalCells - engine.collectedCells.size;
+                  this.onSound('error');
+                  return {
+                    won: false,
+                    code: 'missing_cells',
+                    steps: engine.steps,
+                    message: `Alle ordrer blev løst, men toget mangler stadig ${missing} postpakker.`,
+                  };
+                }
+                return { won: true, steps: engine.steps };
+              }
+
+              this.onSound('error');
+              return {
+                won: false,
+                code: 'not_at_goal',
+                steps: engine.steps,
+                message: 'Programmet sluttede, før opgaven blev gennemført.',
+              };
+            } catch (err) {
+              if (err && err.isAbort) {
+                return { aborted: true };
+              }
+              if (err && err.isFailure) {
+                return {
+                  won: false,
+                  code: err.code,
+                  blockId: err.blockId,
+                  steps: engine.steps,
+                  message: err.message,
+                };
+              }
+              this.onSound('error');
+              return {
+                won: false,
+                code: 'runtime_error',
+                steps: engine.steps,
+                message: 'Der opstod en fejl under kørslen: ' + (err && err.message ? err.message : String(err)),
+              };
+            }
+          }
+        }
+
+        /* ============================================================================
+         * 6. APPLIKATIONSCONTROLLER (UI, localStorage, lyd-toggle, multi-variant test)
+         * ============================================================================ */
+        const STORAGE_COMPLETED_KEY = 'kodebot_v1_completed';
+        const STORAGE_WORKSPACE_PREFIX = 'kodebot_v1_ws_level_';
+        const STORAGE_MUTED_KEY = 'sporcentral_muted';
+
+        function createApp() {
+          const dom = {
+            blocklyDiv: document.getElementById('blocklyDiv'),
+            canvas: document.getElementById('gameCanvas'),
+            chapterTabs: document.getElementById('chapterTabs'),
+            levelTabs: document.getElementById('levelTabs'),
+            levelTitle: document.getElementById('levelTitle'),
+            levelDescription: document.getElementById('levelDescription'),
+            levelOrders: document.getElementById('levelOrders'),
+            blockCounter: document.getElementById('blockCounter'),
+            stepCounter: document.getElementById('stepCounter'),
+            keyMetricSep: document.getElementById('keyMetricSep'),
+            keyCounter: document.getElementById('keyCounter'),
+            cellMetricSep: document.getElementById('cellMetricSep'),
+            cellCounter: document.getElementById('cellCounter'),
+            variantBar: document.getElementById('variantBar'),
+            variantLabel: document.getElementById('variantLabel'),
+            variantTabs: document.getElementById('variantTabs'),
+            legendGoal: document.getElementById('legendGoal'),
+            legendBlue: document.getElementById('legendBlue'),
+            legendYellow: document.getElementById('legendYellow'),
+            legendMovable: document.getElementById('legendMovable'),
+            legendKey: document.getElementById('legendKey'),
+            legendDoor: document.getElementById('legendDoor'),
+            legendCell: document.getElementById('legendCell'),
+            legendAbyss: document.getElementById('legendAbyss'),
+            legendCoalDepot: document.getElementById('legendCoalDepot'),
+            legendCoalTerminal: document.getElementById('legendCoalTerminal'),
+            legendContainerDepot: document.getElementById('legendContainerDepot'),
+            legendContainerTerminal: document.getElementById('legendContainerTerminal'),
+            statusBanner: document.getElementById('statusBanner'),
+            statusText: document.getElementById('statusText'),
+            btnNextLevel: document.getElementById('btnNextLevel'),
+            btnRun: document.getElementById('btnRun'),
+            btnStep: document.getElementById('btnStep'),
+            btnReset: document.getElementById('btnReset'),
+            btnClearWorkspace: document.getElementById('btnClearWorkspace'),
+            btnMute: document.getElementById('btnMute'),
+            iconSoundOn: document.getElementById('iconSoundOn'),
+            iconSoundOff: document.getElementById('iconSoundOff'),
+            muteLabel: document.getElementById('muteLabel'),
+            speedSlider: document.getElementById('speedSlider'),
+            speedValue: document.getElementById('speedValue'),
+          };
+
+          if (LEVELS.length === 0) {
+            dom.levelTitle.textContent = 'Ingen baner fundet';
+            dom.levelDescription.textContent =
+              'Kunne ikke indlæse window.LEVELS fra levels.js. Tjek at levels.js ligger i samme mappe som index.html.';
+            dom.statusBanner.dataset.tone = 'error';
+            dom.statusText.textContent = 'Fejl: levels.js blev ikke indlæst.';
+            dom.btnRun.disabled = true;
+            dom.btnStep.disabled = true;
+            return;
+          }
+
+          const chapters = groupLevelsByChapter(LEVELS);
+          let currentLevelIdx = 0;
+          let activeChapterName = chapters[0].name;
+          let currentVariantIdx = 0;
+          let engine = new GameEngine(LEVELS[0], 0);
+          const renderer = new CanvasRenderer(dom.canvas);
+          const sound = new SoundFX();
+          let workspace = null;
+          let completedLevels = loadCompletedLevels();
+          let variantResults = [];
+          let appState = 'idle';
+
+          function loadMutedState() {
+            try {
+              return localStorage.getItem(STORAGE_MUTED_KEY) === 'true';
+            } catch (_) {
+              return false;
+            }
+          }
+
+          function applyMuteState(muted) {
+            sound.muted = muted;
+            document.body.dataset.muted = String(muted);
+            dom.btnMute.setAttribute('aria-pressed', String(muted));
+            dom.btnMute.setAttribute('aria-label', muted ? 'Slå lyd til' : 'Slå lyd fra');
+            dom.iconSoundOn.toggleAttribute('hidden', muted);
+            dom.iconSoundOff.toggleAttribute('hidden', !muted);
+            dom.muteLabel.textContent = muted ? 'Lyd fra' : 'Lyd til';
+            try {
+              localStorage.setItem(STORAGE_MUTED_KEY, String(muted));
+            } catch (_) {}
+          }
+
+          function loadCompletedLevels() {
+            try {
+              const raw = localStorage.getItem(STORAGE_COMPLETED_KEY);
+              const parsed = raw ? JSON.parse(raw) : [];
+              return new Set(Array.isArray(parsed) ? parsed : []);
+            } catch (_) {
+              return new Set();
+            }
+          }
+
+          function saveCompletedLevels() {
+            try {
+              localStorage.setItem(STORAGE_COMPLETED_KEY, JSON.stringify(Array.from(completedLevels)));
+            } catch (_) {}
+          }
+
+          function saveWorkspaceForLevel(levelId) {
+            if (!workspace || !global.Blockly || !global.Blockly.serialization) return;
+            try {
+              const state = global.Blockly.serialization.workspaces.save(workspace);
+              localStorage.setItem(STORAGE_WORKSPACE_PREFIX + levelId, JSON.stringify(state));
+            } catch (_) {}
+          }
+
+          function loadWorkspaceForLevel(levelId) {
+            if (!workspace || !global.Blockly || !global.Blockly.serialization) return;
+            workspace.clear();
+            try {
+              const raw = localStorage.getItem(STORAGE_WORKSPACE_PREFIX + levelId);
+              if (raw) {
+                const state = JSON.parse(raw);
+                global.Blockly.serialization.workspaces.load(state, workspace);
+              }
+            } catch (_) {}
+          }
+
+          function getDelayMs() {
+            const val = parseInt(dom.speedSlider.value, 10) || 3;
+            return (SPEED_PRESETS[val] || SPEED_PRESETS[3]).ms;
+          }
+
+          function updateSpeedLabel() {
+            const val = parseInt(dom.speedSlider.value, 10) || 3;
+            const preset = SPEED_PRESETS[val] || SPEED_PRESETS[3];
+            dom.speedValue.textContent = `${preset.label} · ${preset.ms} ms`;
+          }
+
+          function setAppState(nextState) {
+            appState = nextState;
+            document.body.dataset.state = nextState;
+            document.body.dataset.level = String(LEVELS[currentLevelIdx].id);
+            document.body.dataset.chapter = activeChapterName;
+            document.body.dataset.variant = String(currentVariantIdx + 1);
+            document.body.dataset.steps = String(engine.steps);
+
+            const isRunning = nextState === 'running';
+            const isPaused = nextState === 'paused';
+
+            dom.btnRun.disabled = isRunning;
+            dom.btnRun.querySelector('span').textContent = isPaused ? 'Fortsæt' : 'Kør';
+            dom.btnStep.disabled = isRunning;
+            dom.btnClearWorkspace.disabled = isRunning || isPaused || getBlockCount() === 0;
+          }
+
+          function setStatus(tone, message, showNextLevel = false) {
+            dom.statusBanner.dataset.tone = tone;
+            dom.statusText.textContent = message;
+            const hasNext = currentLevelIdx < LEVELS.length - 1;
+            dom.btnNextLevel.hidden = !(showNextLevel && hasNext);
+          }
+
+          function getBlockCount() {
+            if (!workspace) return 0;
+            return workspace.getAllBlocks(false).length;
+          }
+
+          function updateCounters() {
+            const used = getBlockCount();
+            const par = LEVELS[currentLevelIdx].par;
+            document.body.dataset.blocks = String(used);
+            document.body.dataset.par = String(par);
+            document.body.dataset.steps = String(engine.steps);
+            document.body.dataset.hasKey = String(engine.hasKey);
+            document.body.dataset.cargo = engine.trainCargo;
+            document.body.dataset.orders = `${engine.delivered.coal}/${engine.orderTargets.coal},${engine.delivered.container}/${engine.orderTargets.container}`;
+            document.body.dataset.cells = `${engine.collectedCells.size}/${engine.totalCells}`;
+
+            const cls = used === 0 ? '' : used <= par ? 'within-par' : 'over-par';
+            dom.blockCounter.innerHTML = `Brugte blokke: <strong class="${cls}">${used}</strong> / Par: <strong>${par}</strong>`;
+            dom.stepCounter.innerHTML = `Skridt: <strong>${engine.steps}</strong> / ${MAX_STEPS}`;
+
+            const showTypedCargo = engine.hasTypedCargoTiles || engine.hasCargoOrders;
+            const showLegacyKey = !showTypedCargo && engine.totalKeys > 0;
+            const showCargoMetric = showTypedCargo || showLegacyKey;
+            dom.keyMetricSep.hidden = !showCargoMetric;
+            dom.keyCounter.hidden = !showCargoMetric;
+            if (showTypedCargo) {
+              const cargoMap = {
+                none: { label: 'Tom', cls: 'cargo-none' },
+                coal: { label: 'Kul', cls: 'cargo-coal' },
+                container: { label: 'Container', cls: 'cargo-container' },
+              };
+              const info = cargoMap[engine.trainCargo] || cargoMap.none;
+              dom.keyCounter.innerHTML = `Last: <strong class="${info.cls}">${info.label}</strong>`;
+            } else if (showLegacyKey) {
+              const keyCls = engine.hasKey ? 'obj-ready' : 'obj-pending';
+              const keyLabel = engine.hasKey ? 'Læsset ✓' : 'Nej';
+              dom.keyCounter.innerHTML = `Gods: <strong class="${keyCls}">${keyLabel}</strong>`;
+            }
+
+            const showCells = engine.totalCells > 0;
+            dom.cellMetricSep.hidden = !showCells;
+            dom.cellCounter.hidden = !showCells;
+            if (showCells) {
+              const collected = engine.collectedCells.size;
+              const cellCls = collected >= engine.totalCells ? 'obj-ready' : 'obj-pending';
+              dom.cellCounter.innerHTML = `Pakker: <strong class="${cellCls}">${collected}</strong> / <strong>${engine.totalCells}</strong>`;
+            }
+
+            // Opdatér live leveringsordrer (fx [Kul: 0/1] [Container: 1/1])
+            if (engine.hasCargoOrders) {
+              renderOrders(LEVELS[currentLevelIdx]);
+            }
+
+            if (appState === 'idle' || appState === 'won' || appState === 'error') {
+              dom.btnClearWorkspace.disabled = used === 0;
+            }
+          }
+
+          function renderChapterAndLevelTabs() {
+            const activeChapter = chapters.find((c) => c.name === activeChapterName) || chapters[0];
+            activeChapterName = activeChapter.name;
+
+            // 1. Kapitel-faner (grupperet efter level.chapter)
+            dom.chapterTabs.innerHTML = '';
+            chapters.forEach((chapter, cIdx) => {
+              const doneCount = chapter.items.filter(({ level }) => completedLevels.has(level.id)).length;
+              const totalCount = chapter.items.length;
+              const isComplete = totalCount > 0 && doneCount === totalCount;
+              const isSelected = chapter.name === activeChapterName;
+
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'chapter-tab';
+              btn.setAttribute('role', 'tab');
+              btn.id = `tab-chapter-${cIdx}`;
+              btn.dataset.chapterName = chapter.name;
+              btn.dataset.complete = String(isComplete);
+              btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+
+              const nameSpan = document.createElement('span');
+              nameSpan.textContent = chapter.name;
+
+              const progSpan = document.createElement('span');
+              progSpan.className = 'chapter-progress';
+              progSpan.textContent = isComplete ? `${doneCount}/${totalCount} ✓` : `${doneCount}/${totalCount}`;
+
+              btn.appendChild(nameSpan);
+              btn.appendChild(progSpan);
+
+              btn.addEventListener('click', () => {
+                if (chapter.name === activeChapterName) return;
+                activeChapterName = chapter.name;
+                // Skift til første ugennemførte bane i kapitlet (eller første bane hvis alle er løst)
+                const firstPending = chapter.items.find(({ level }) => !completedLevels.has(level.id));
+                const target = firstPending || chapter.items[0];
+                if (target) {
+                  selectLevel(target.index);
+                } else {
+                  renderChapterAndLevelTabs();
+                }
+              });
+
+              dom.chapterTabs.appendChild(btn);
+              if (isSelected && typeof btn.scrollIntoView === 'function') {
+                requestAnimationFrame(() => {
+                  btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                });
+              }
+            });
+
+            // 2. Baner i det valgte kapitel
+            dom.levelTabs.innerHTML = '';
+            const showCompactTitle = activeChapter.items.length <= 3;
+            activeChapter.items.forEach(({ level, index }) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'level-tab';
+              btn.setAttribute('role', 'tab');
+              btn.id = `tab-level-${index}`;
+              btn.dataset.levelIndex = String(index);
+              btn.setAttribute('aria-selected', index === currentLevelIdx ? 'true' : 'false');
+              btn.title = level.title || getLevelShortLabel(level, index);
+
+              const labelSpan = document.createElement('span');
+              labelSpan.textContent = getLevelShortLabel(level, index);
+              btn.appendChild(labelSpan);
+
+              if (showCompactTitle && typeof level.title === 'string') {
+                const dashParts = level.title.split(/[–-]/);
+                if (dashParts.length > 1) {
+                  const subName = dashParts.slice(1).join('–').replace(/\s*\([^)]*\)\s*/g, '').trim();
+                  if (subName) {
+                    const subSpan = document.createElement('span');
+                    subSpan.className = 'level-tab-sub';
+                    subSpan.textContent = `· ${subName}`;
+                    btn.appendChild(subSpan);
+                  }
+                }
+              }
+
+              const checkSpan = document.createElement('span');
+              checkSpan.className = 'level-check';
+              checkSpan.textContent = '✓';
+              checkSpan.setAttribute('aria-label', 'Gennemført');
+              checkSpan.hidden = !completedLevels.has(level.id);
+              btn.appendChild(checkSpan);
+
+              btn.addEventListener('click', () => {
+                if (index !== currentLevelIdx) {
+                  selectLevel(index);
+                }
+              });
+
+              dom.levelTabs.appendChild(btn);
+            });
+          }
+
+          function renderOrders(level) {
+            dom.levelOrders.innerHTML = '';
+
+            // 1. Live kvantitative leveringsordrer (Bane 6–8: fx [Kul: 0/1] [Container: 1/1])
+            if (engine && engine.hasCargoOrders) {
+              dom.levelOrders.hidden = false;
+              const heading = document.createElement('span');
+              heading.className = 'orders-heading';
+              heading.textContent = 'Ordrer';
+              dom.levelOrders.appendChild(heading);
+
+              const entries = [
+                { key: 'coal', label: 'Kul', dotClass: 'order-dot-coal' },
+                { key: 'container', label: 'Container', dotClass: 'order-dot-container' },
+              ];
+              entries.forEach(({ key, label, dotClass }) => {
+                const target = engine.orderTargets[key] || 0;
+                if (target <= 0) return;
+                const done = engine.delivered[key] || 0;
+                const isDone = done >= target;
+
+                const pill = document.createElement('span');
+                pill.className = 'order-counter';
+                pill.dataset.cargo = key;
+                pill.dataset.done = String(isDone);
+
+                const dot = document.createElement('span');
+                dot.className = `order-dot ${dotClass}`;
+                dot.setAttribute('aria-hidden', 'true');
+
+                const text = document.createElement('span');
+                text.textContent = `${label}: ${done}/${target}${isDone ? ' ✓' : ''}`;
+
+                pill.appendChild(dot);
+                pill.appendChild(text);
+                dom.levelOrders.appendChild(pill);
+              });
+              return;
+            }
+
+            // 2. Tekstbaserede køreordrer (Bane 1–5)
+            const orders = Array.isArray(level.orders) ? level.orders : [];
+            if (orders.length === 0) {
+              dom.levelOrders.hidden = true;
+              return;
+            }
+            dom.levelOrders.hidden = false;
+            const heading = document.createElement('span');
+            heading.className = 'orders-heading';
+            heading.textContent = 'Køreordre';
+            dom.levelOrders.appendChild(heading);
+
+            orders.forEach((order) => {
+              const text = typeof order === 'string' ? order : order && (order.label || order.text || '');
+              if (!text) return;
+              const item = document.createElement('span');
+              item.className = 'order-item';
+              const marker = document.createElement('span');
+              marker.className = 'order-marker';
+              marker.setAttribute('aria-hidden', 'true');
+              marker.textContent = '▸';
+              const label = document.createElement('span');
+              label.textContent = text;
+              item.appendChild(marker);
+              item.appendChild(label);
+              dom.levelOrders.appendChild(item);
+            });
+          }
+
+          function updateVariantAndLegend() {
+            const level = LEVELS[currentLevelIdx];
+            const isMulti = level.variants.length > 1;
+            const lg = deriveLegendForLevel(level);
+
+            dom.variantBar.hidden = !isMulti;
+            dom.legendGoal.hidden = !lg.hasGoal;
+            dom.legendBlue.hidden = !lg.colors;
+            dom.legendYellow.hidden = !lg.colors;
+            dom.legendMovable.hidden = !lg.movable;
+            dom.legendKey.hidden = !lg.keyDoor;
+            dom.legendDoor.hidden = !lg.keyDoor;
+            dom.legendCell.hidden = !lg.cells;
+            dom.legendAbyss.hidden = !lg.abyss;
+            dom.legendCoalDepot.hidden = !lg.coalDepot;
+            dom.legendCoalTerminal.hidden = !lg.coalTerminal;
+            dom.legendContainerDepot.hidden = !lg.containerDepot;
+            dom.legendContainerTerminal.hidden = !lg.containerTerminal;
+
+            if (!isMulti) {
+              dom.variantTabs.innerHTML = '';
+              return;
+            }
+
+            dom.variantLabel.textContent =
+              level.variants.length === 2
+                ? 'Algoritme-test · Begge driftsvarianter skal bestås:'
+                : `Algoritme-test · Alle ${level.variants.length} driftsvarianter skal bestås:`;
+
+            dom.variantTabs.innerHTML = '';
+            level.variants.forEach((variant, idx) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'variant-btn';
+              btn.dataset.variantIndex = String(idx);
+              btn.setAttribute('aria-pressed', idx === currentVariantIdx ? 'true' : 'false');
+
+              const labelText = document.createTextNode(variant.name || `Variant ${idx + 1}`);
+              btn.appendChild(labelText);
+
+              const statusEl = document.createElement('span');
+              statusEl.setAttribute('aria-hidden', 'true');
+              const res = variantResults[idx];
+              if (res === 'pass') {
+                statusEl.textContent = '✓';
+                statusEl.className = 'variant-status variant-pass';
+              } else if (res === 'fail') {
+                statusEl.textContent = '✕';
+                statusEl.className = 'variant-status variant-fail';
+              } else {
+                statusEl.textContent = '';
+                statusEl.className = 'variant-status';
+              }
+              btn.appendChild(statusEl);
+
+              btn.addEventListener('click', () => selectVariant(idx));
+              dom.variantTabs.appendChild(btn);
+            });
+          }
+
+          const runner = new AsyncRunner({
+            getDelayMs,
+            onHighlight: (blockId) => {
+              if (workspace) {
+                workspace.highlightBlock(blockId || null);
+              }
+            },
+            onStateRender: (eng) => {
+              renderer.render(eng);
+              updateCounters();
+            },
+            onStepWait: () => {
+              setAppState('paused');
+              const level = LEVELS[currentLevelIdx];
+              const prefix =
+                level.variants.length > 1
+                  ? `Variant ${currentVariantIdx + 1} af ${level.variants.length} · `
+                  : '';
+              setStatus(
+                'paused',
+                `${prefix}Trin-tilstand (skridt ${engine.steps}). Klik «Trin» for næste handling eller «Fortsæt».`
+              );
+            },
+            onSound: (cue) => {
+              if (cue === 'step') sound.playStep();
+              else if (cue === 'cargo') sound.playCargo();
+              else if (cue === 'parcel') sound.playParcel();
+              else if (cue === 'error') sound.playError();
+            },
+          });
+
+          function selectLevel(idx, { skipSave = false } = {}) {
+            if (idx < 0 || idx >= LEVELS.length) return;
+            runner.abort();
+            if (!skipSave && workspace) {
+              saveWorkspaceForLevel(LEVELS[currentLevelIdx].id);
+            }
+
+            currentLevelIdx = idx;
+            currentVariantIdx = 0;
+            variantResults = [];
+
+            const level = LEVELS[currentLevelIdx];
+            activeChapterName =
+              typeof level.chapter === 'string' && level.chapter.trim()
+                ? level.chapter.trim()
+                : chapters[0].name;
+
+            engine = new GameEngine(level, 0);
+
+            dom.levelTitle.textContent = level.title || getLevelShortLabel(level, idx);
+            dom.levelDescription.textContent = level.description || '';
+            renderOrders(level);
+
+            if (workspace) {
+              workspace.updateToolbox(buildToolboxForLevel(level));
+            }
+            loadWorkspaceForLevel(level.id);
+            renderChapterAndLevelTabs();
+            updateVariantAndLegend();
+            updateCounters();
+            renderer.render(engine);
+            setAppState('idle');
+            setStatus('info', getLevelHint(level));
+          }
+
+          function selectVariant(idx) {
+            if (appState === 'running' || appState === 'paused') {
+              runner.abort();
+            }
+            currentVariantIdx = idx;
+            engine.reset(currentVariantIdx);
+            updateVariantAndLegend();
+            updateCounters();
+            renderer.render(engine);
+            setAppState('idle');
+            setStatus('info', getLevelHint(LEVELS[currentLevelIdx]));
+          }
+
+          function resetRun() {
+            runner.abort();
+            variantResults = [];
+            engine.reset(currentVariantIdx);
+            updateVariantAndLegend();
+            updateCounters();
+            renderer.render(engine);
+            setAppState('idle');
+            setStatus('info', getLevelHint(LEVELS[currentLevelIdx]));
+          }
+
+          function generateWorkspaceCode() {
+            if (!workspace) return '';
+            const { jsGen } = getJsGenerator();
+            return jsGen.workspaceToCode(workspace).trim();
+          }
+
+          async function startExecution({ stepMode = false } = {}) {
+            // Init lydkontekst ved første brugerklik
+            sound.ensureContext();
+
+            if (appState === 'paused') {
+              if (stepMode) {
+                runner.advanceOneStep();
+              } else {
+                setAppState('running');
+                const level = LEVELS[currentLevelIdx];
+                const prefix =
+                  level.variants.length > 1
+                    ? `Variant ${currentVariantIdx + 1} af ${level.variants.length} · `
+                    : '';
+                setStatus('running', `${prefix}Toget kører…`);
+                runner.resumeContinuous();
+              }
+              return;
+            }
+
+            const blockCount = getBlockCount();
+            if (blockCount === 0) {
+              sound.playError();
+              setAppState('error');
+              setStatus('error', 'Arbejdsområdet er tomt. Træk blokke ind fra venstre side først.');
+              return;
+            }
+
+            const code = generateWorkspaceCode();
+            if (!code) {
+              sound.playError();
+              setAppState('error');
+              setStatus('error', 'Kunne ikke generere kode. Sørg for at bruge køre- eller styringsblokke.');
+              return;
+            }
+
+            runner.abort();
+            const token = runner.runToken;
+            const level = LEVELS[currentLevelIdx];
+            const totalVariants = level.variants.length;
+
+            const allIndices = Array.from({ length: totalVariants }, (_, i) => i);
+            const variantOrder =
+              totalVariants > 1 && stepMode
+                ? [currentVariantIdx, ...allIndices.filter((i) => i !== currentVariantIdx)]
+                : allIndices;
+
+            variantResults = new Array(totalVariants).fill(null);
+            let totalStepsAllVariants = 0;
+
+            for (let i = 0; i < variantOrder.length; i++) {
+              const vIdx = variantOrder[i];
+              currentVariantIdx = vIdx;
+              engine.reset(vIdx);
+              updateVariantAndLegend();
+              updateCounters();
+              renderer.render(engine);
+
+              setAppState('running');
+              if (totalVariants > 1) {
+                setStatus('running', `Tester Variant ${vIdx + 1} af ${totalVariants}…`);
+              } else {
+                setStatus('running', 'Toget kører…');
+              }
+
+              const result = await runner.executeCodeOnEngine(code, engine, {
+                stepMode: i === 0 ? stepMode : runner.stepMode,
+                token,
+              });
+
+              if (result.aborted) {
+                return;
+              }
+
+              totalStepsAllVariants += result.steps || 0;
+
+              if (!result.won) {
+                variantResults[vIdx] = 'fail';
+                updateVariantAndLegend();
+                updateCounters();
+                renderer.render(engine);
+                setAppState('error');
+                const variantPrefix = totalVariants > 1 ? `Fejl i Variant ${vIdx + 1}: ` : '';
+                setStatus('error', variantPrefix + result.message);
+                return;
+              }
+
+              variantResults[vIdx] = 'pass';
+              updateVariantAndLegend();
+
+              if (i < variantOrder.length - 1 && !runner.stepMode) {
+                setStatus(
+                  'running',
+                  `Variant ${vIdx + 1} bestået! Skifter automatisk til Variant ${variantOrder[i + 1] + 1}…`
+                );
+                await new Promise((r) => setTimeout(r, 480));
+                if (token !== runner.runToken) return;
+              }
+            }
+
+            if (workspace) workspace.highlightBlock(null);
+            sound.playVictory();
+            completedLevels.add(level.id);
+            saveCompletedLevels();
+            renderChapterAndLevelTabs();
+            updateCounters();
+            renderer.render(engine);
+            setAppState('won');
+
+            const used = getBlockCount();
+            const parNote =
+              used <= level.par
+                ? `Perfekt — inden for par (${used}/${level.par} blokke)!`
+                : `Brugte ${used} blokke (Par: ${level.par}). Kan ruten optimeres?`;
+
+            const winPrefix =
+              totalVariants > 1
+                ? totalVariants === 2
+                  ? 'Begge driftsvarianter bestået! '
+                  : `Alle ${totalVariants} driftsvarianter bestået! `
+                : engine.hasGoalTile
+                  ? 'Ankommet til endestationen! '
+                  : 'Alle ordrer leveret! ';
+
+            setStatus('success', `${winPrefix}${parNote} (${totalStepsAllVariants} skridt)`, true);
+          }
+
+          function initBlockly() {
+            if (!global.Blockly) {
+              dom.blocklyDiv.innerHTML =
+                '<div class="cdn-error"><strong>Kunne ikke indlæse Google Blockly fra CDN.</strong><br/>Tjek internetforbindelsen og genindlæs siden.</div>';
+              return;
+            }
+
+            registerBlocksAndGenerators();
+
+            const theme = global.Blockly.Theme.defineTheme('SporCentralTheme', {
+              base: global.Blockly.Themes.Classic,
+              blockStyles: {
+                procedure_blocks: {
+                  colourPrimary: '#7C3AED',
+                  colourSecondary: '#6D28D9',
+                  colourTertiary: '#5B21B6',
+                },
+              },
+              componentStyles: {
+                workspaceBackgroundColour: '#141923',
+                toolboxBackgroundColour: '#1A202D',
+                toolboxForegroundColour: '#E2E8F0',
+                flyoutBackgroundColour: '#1F2636',
+                flyoutForegroundColour: '#E2E8F0',
+                flyoutOpacity: 0.97,
+                scrollbarColour: '#334155',
+                insertionMarkerColour: '#3B82F6',
+                insertionMarkerOpacity: 0.45,
+              },
+              fontStyle: {
+                family: 'Plus Jakarta Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif',
+                weight: '600',
+                size: 12,
+              },
+            });
+
+            workspace = global.Blockly.inject(dom.blocklyDiv, {
+              toolbox: buildToolboxForLevel(LEVELS[0]),
+              theme,
+              renderer: 'zelos',
+              grid: {
+                spacing: 24,
+                length: 2,
+                colour: '#283347',
+                snap: true,
+              },
+              zoom: {
+                controls: true,
+                wheel: false,
+                startScale: 0.95,
+                maxScale: 1.4,
+                minScale: 0.65,
+                scaleSpeed: 1.1,
+              },
+              trashcan: true,
+              sounds: false,
+            });
+
+            // Filtrér Blocklys PROCEDURE-kategori så kun funktioner UDEN returværdi vises
+            workspace.registerToolboxCategoryCallback('PROCEDURE', function (ws) {
+              const allItems = global.Blockly.Procedures.flyoutCategory(ws, false);
+              return allItems.filter((item) => {
+                const type = item.type || (item.getAttribute && item.getAttribute('type'));
+                return type === 'procedures_defnoreturn' || type === 'procedures_callnoreturn';
+              });
+            });
+
+            workspace.addChangeListener((ev) => {
+              if (ev.isUiEvent) return;
+              updateCounters();
+              saveWorkspaceForLevel(LEVELS[currentLevelIdx].id);
+            });
+          }
+
+          // Event listeners
+          dom.btnRun.addEventListener('click', () => startExecution({ stepMode: false }));
+          dom.btnStep.addEventListener('click', () => startExecution({ stepMode: true }));
+          dom.btnReset.addEventListener('click', () => resetRun());
+
+          dom.btnNextLevel.addEventListener('click', () => {
+            if (currentLevelIdx < LEVELS.length - 1) {
+              selectLevel(currentLevelIdx + 1);
+            }
+          });
+
+          dom.btnClearWorkspace.addEventListener('click', () => {
+            if (!workspace || appState === 'running' || appState === 'paused') return;
+            workspace.clear();
+            saveWorkspaceForLevel(LEVELS[currentLevelIdx].id);
+            resetRun();
+          });
+
+          dom.btnMute.addEventListener('click', () => {
+            applyMuteState(!sound.muted);
+          });
+
+          dom.speedSlider.addEventListener('input', updateSpeedLabel);
+
+          const onResize = () => {
+            renderer.render(engine);
+            if (workspace && global.Blockly) {
+              global.Blockly.svgResize(workspace);
+            }
+          };
+          window.addEventListener('resize', onResize);
+
+          // Initialisering
+          applyMuteState(loadMutedState());
+          updateSpeedLabel();
+          initBlockly();
+          selectLevel(0, { skipSave: true });
+          requestAnimationFrame(onResize);
+
+          // Offentlig API til udvidelse og automatiseret test
+          global.KodeBot = {
+            LEVELS,
+            MAX_STEPS,
+            GameEngine,
+            getWorkspace: () => workspace,
+            getEngine: () => engine,
+            getGeneratedCode: () => generateWorkspaceCode(),
+            selectLevel: (idx) => selectLevel(idx),
+            selectVariant: (idx) => selectVariant(idx),
+            loadBlocksJson: (jsonState) => {
+              if (!workspace || !global.Blockly || !global.Blockly.serialization) return;
+              workspace.clear();
+              global.Blockly.serialization.workspaces.load(jsonState, workspace);
+              updateCounters();
+            },
+            run: () => startExecution({ stepMode: false }),
+            step: () => startExecution({ stepMode: true }),
+            reset: () => resetRun(),
+          };
+        }
+
+        // Eksportér ren motor til unit-tests (Node/vm) uden at starte DOM-controller
+        global.__KODEBOT_CORE__ = {
+          LEVELS,
+          MAX_STEPS,
+          DIRECTIONS,
+          GameEngine,
+          AsyncRunner,
+          SoundFX,
+          deriveLegendForLevel,
+          groupLevelsByChapter,
+          buildToolboxForLevel,
+          getLevelShortLabel,
+          getLevelHint,
+          isCargoOrderObject,
+        };
+
+        if (typeof document !== 'undefined') {
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', createApp);
+          } else {
+            createApp();
+          }
+        }
+      })(typeof window !== 'undefined' ? window : globalThis);
+    </script>
+  </body>
+</html>

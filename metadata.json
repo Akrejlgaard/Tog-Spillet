@@ -1,0 +1,6 @@
+{
+  "name": "KodeBot — 2D Algoritmespil",
+  "description": "Et 2D-programmeringsspil med Google Blockly på dansk, der træner loops, betingelser og sensorer gennem 3 algoritmiske baner.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
