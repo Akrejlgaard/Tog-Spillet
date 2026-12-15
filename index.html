@@ -30,24 +30,24 @@
 
     <style>
       :root {
-        --bg-app: #12161f;
-        --bg-surface: #1a202d;
-        --bg-subtle: #222a3a;
-        --bg-elevated: #283144;
-        --border-hairline: #2b3548;
-        --border-strong: #3b4861;
-        --text-primary: #f1f5f9;
-        --text-secondary: #a8b4c8;
-        --text-muted: #7c8aa3;
+        --bg-app: #f1f5f9;
+        --bg-surface: #ffffff;
+        --bg-subtle: #f8fafc;
+        --bg-elevated: #e2e8f0;
+        --border-hairline: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
 
-        --accent-blue: #3b82f6;
-        --accent-blue-hover: #2563eb;
-        --accent-teal: #14b8a6;
-        --accent-amber: #f59e0b;
-        --accent-emerald: #10b981;
-        --accent-crimson: #ef4444;
-        --accent-cyan: #06b6d4;
-        --accent-purple: #8b5cf6;
+        --accent-blue: #2563eb;
+        --accent-blue-hover: #1d4ed8;
+        --accent-teal: #0d9488;
+        --accent-amber: #d97706;
+        --accent-emerald: #059669;
+        --accent-crimson: #dc2626;
+        --accent-cyan: #0891b2;
+        --accent-purple: #7c3aed;
 
         --radius-sm: 6px;
         --radius-md: 10px;
@@ -167,12 +167,13 @@
       .text-action-btn:hover:not(:disabled) {
         background: var(--bg-elevated);
         color: var(--text-primary);
-        border-color: #4f607d;
+        border-color: #94a3b8;
       }
 
       .text-action-btn[aria-pressed='true'] {
-        border-color: var(--accent-amber);
-        color: #fde68a;
+        border-color: #f59e0b;
+        background: #fffbeb;
+        color: #92400e;
       }
 
       .text-action-btn:focus-visible {
@@ -199,12 +200,12 @@
 
       .cdn-error {
         padding: 28px;
-        color: #fca5a5;
+        color: #b91c1c;
         font-size: 14px;
         line-height: 1.6;
       }
 
-      /* Blockly mørk kontrolcentral-værktøjskasse (v13 klasser) */
+      /* Blockly lys værktøjskasse og arbejdsområde (v13 klasser) */
       .blocklyToolbox,
       .blocklyToolboxDiv {
         border-right: 1px solid var(--border-hairline) !important;
@@ -215,6 +216,11 @@
       .blocklyToolboxCategory {
         margin: 4px 2px !important;
         cursor: pointer;
+        border-radius: 6px;
+      }
+
+      .blocklyToolboxCategory:not(.blocklyToolboxSelected):hover {
+        background-color: #f1f5f9;
       }
 
       .blocklyToolboxCategory .blocklyToolboxCategoryLabel {
@@ -222,15 +228,19 @@
         font-size: 13.5px !important;
         font-weight: 600 !important;
         padding: 0 10px 0 6px !important;
-        color: #e2e8f0 !important;
+        color: #1e293b !important;
+      }
+
+      .blocklyToolboxCategory.blocklyToolboxSelected .blocklyToolboxCategoryLabel {
+        color: #ffffff !important;
       }
 
       .blocklySvg {
-        background-color: #141923 !important;
+        background-color: #f8fafc !important;
       }
 
       .blocklyScrollbarHandle {
-        fill: #334155 !important;
+        fill: #cbd5e1 !important;
       }
 
       /* Højre side: Jernbane-sporkort, rutevælger og styring (45%) */
@@ -260,8 +270,8 @@
         align-items: stretch;
         gap: 4px;
         padding: 4px;
-        background: var(--bg-surface);
-        border: 1px solid var(--border-hairline);
+        background: #e2e8f0;
+        border: 1px solid var(--border-strong);
         border-radius: var(--radius-md);
         overflow-x: auto;
         scrollbar-width: thin;
@@ -290,13 +300,14 @@
 
       .chapter-tab:hover {
         color: var(--text-primary);
-        background: rgba(255, 255, 255, 0.04);
+        background: rgba(255, 255, 255, 0.55);
       }
 
       .chapter-tab[aria-selected='true'] {
-        background: var(--bg-elevated);
-        color: #ffffff;
+        background: #ffffff;
+        color: #0f172a;
         border-color: var(--accent-blue);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
       }
 
       .chapter-tab:focus-visible {
@@ -313,11 +324,11 @@
       }
 
       .chapter-tab[aria-selected='true'] .chapter-progress {
-        color: #93c5fd;
+        color: var(--accent-blue);
       }
 
       .chapter-tab[data-complete='true'] .chapter-progress {
-        color: #34d399;
+        color: var(--accent-emerald);
       }
 
       .level-tabs {
@@ -325,8 +336,8 @@
         grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
         gap: 4px;
         padding: 4px;
-        background: #151b26;
-        border: 1px solid var(--border-hairline);
+        background: #e2e8f0;
+        border: 1px solid var(--border-strong);
         border-radius: var(--radius-md);
       }
 
@@ -353,13 +364,14 @@
 
       .level-tab:hover {
         color: var(--text-primary);
-        background: rgba(255, 255, 255, 0.04);
+        background: rgba(255, 255, 255, 0.55);
       }
 
       .level-tab[aria-selected='true'] {
-        background: var(--bg-elevated);
-        color: #ffffff;
-        border-color: var(--border-strong);
+        background: #ffffff;
+        color: #0f172a;
+        border-color: #94a3b8;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
       }
 
       .level-tab:focus-visible {
@@ -375,11 +387,11 @@
       }
 
       .level-tab[aria-selected='true'] .level-tab-sub {
-        color: #cbd5e1;
+        color: #475569;
       }
 
       .level-check {
-        color: #34d399;
+        color: var(--accent-emerald);
         font-weight: 700;
         flex-shrink: 0;
       }
@@ -429,27 +441,27 @@
       }
 
       .metrics-line .over-par {
-        color: #fbbf24;
+        color: #d97706;
       }
 
       .metrics-line .within-par {
-        color: #34d399;
+        color: #059669;
       }
 
       .metrics-line .obj-ready {
-        color: #34d399;
+        color: #059669;
       }
 
       .metrics-line .obj-pending {
-        color: #e2e8f0;
+        color: #0f172a;
       }
 
       .metrics-line .cargo-coal {
-        color: #cbd5e1;
+        color: #334155;
       }
 
       .metrics-line .cargo-container {
-        color: #60a5fa;
+        color: #2563eb;
       }
 
       .metrics-line .cargo-none {
@@ -479,7 +491,7 @@
         padding-top: 2px;
         font-size: 12px;
         line-height: 1.4;
-        color: #cbd5e1;
+        color: #334155;
       }
 
       .level-orders[hidden] {
@@ -492,7 +504,7 @@
         font-weight: 700;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: #60a5fa;
+        color: #1d4ed8;
         flex-shrink: 0;
       }
 
@@ -504,7 +516,7 @@
       }
 
       .order-marker {
-        color: #38bdf8;
+        color: #0284c7;
         font-family: var(--font-mono);
         font-size: 11px;
       }
@@ -525,17 +537,17 @@
       }
 
       .order-counter[data-cargo='coal'] {
-        border-color: rgba(148, 163, 184, 0.55);
+        border-color: rgba(71, 85, 105, 0.45);
       }
 
       .order-counter[data-cargo='container'] {
-        border-color: rgba(59, 130, 246, 0.58);
+        border-color: rgba(37, 99, 235, 0.45);
       }
 
       .order-counter[data-done='true'] {
-        border-color: rgba(16, 185, 129, 0.6);
-        background: rgba(16, 185, 129, 0.14);
-        color: #6ee7b7;
+        border-color: #6ee7b7;
+        background: #ecfdf5;
+        color: #065f46;
       }
 
       .order-dot {
@@ -546,16 +558,16 @@
       }
 
       .order-dot-coal {
-        background: #64748b;
-        border: 1px solid #cbd5e1;
+        background: #475569;
+        border: 1px solid #1e293b;
       }
 
       .order-dot-container {
-        background: #3b82f6;
-        border: 1px solid #93c5fd;
+        background: #2563eb;
+        border: 1px solid #1d4ed8;
       }
 
-      /* Variantvælger (synlig på baner med algoritme-test: Bane 3 og Bane 4) */
+      /* Variantvælger (synlig på baner med algoritme-test) */
       .variant-bar {
         display: flex;
         align-items: center;
@@ -580,8 +592,8 @@
         align-items: center;
         gap: 4px;
         padding: 3px;
-        background: var(--bg-surface);
-        border: 1px solid var(--border-hairline);
+        background: #e2e8f0;
+        border: 1px solid var(--border-strong);
         border-radius: var(--radius-sm);
       }
 
@@ -600,10 +612,16 @@
         transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
       }
 
+      .variant-btn:hover {
+        color: var(--text-primary);
+        background: rgba(255, 255, 255, 0.55);
+      }
+
       .variant-btn[aria-pressed='true'] {
-        background: var(--bg-elevated);
-        color: #ffffff;
-        border-color: var(--border-strong);
+        background: #ffffff;
+        color: #0f172a;
+        border-color: #94a3b8;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
       }
 
       .variant-btn:focus-visible {
@@ -612,27 +630,28 @@
       }
 
       .variant-pass {
-        color: #34d399;
+        color: #059669;
         margin-left: 4px;
       }
 
       .variant-fail {
-        color: #f87171;
+        color: #dc2626;
         margin-left: 4px;
       }
 
-      /* Canvas-ramme (Kontrolcentral-tavle) */
+      /* Canvas-ramme (Lyst jernbane-sporkort) */
       .canvas-stage {
         flex: 1 1 auto;
         min-height: 230px;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #0e121a;
-        border: 1px solid var(--border-hairline);
+        background: #ffffff;
+        border: 1px solid var(--border-strong);
         border-radius: var(--radius-lg);
         padding: 12px;
         position: relative;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
       }
 
       #gameCanvas {
@@ -701,39 +720,40 @@
       }
       .swatch-key {
         background: #f59e0b;
-        border: 1px solid #fef08a;
+        border: 1px solid #b45309;
       }
       .swatch-door {
         background: repeating-linear-gradient(
           -45deg,
-          #ef4444,
-          #ef4444 3px,
-          #f8fafc 3px,
-          #f8fafc 6px
+          #dc2626,
+          #dc2626 3px,
+          #ffffff 3px,
+          #ffffff 6px
         );
+        border: 1px solid #b91c1c;
       }
       .swatch-cell {
         background: #06b6d4;
       }
       .swatch-abyss {
-        background: #0b2442;
-        border: 1px solid #1e4b7a;
+        background: #bae6fd;
+        border: 1px solid #38bdf8;
       }
       .swatch-coal-depot {
         background: #475569;
-        border: 1px solid #cbd5e1;
+        border: 1px solid #1e293b;
       }
       .swatch-coal-terminal {
-        background: rgba(100, 116, 139, 0.25);
-        border: 2px solid #94a3b8;
+        background: rgba(71, 85, 105, 0.14);
+        border: 2px solid #475569;
       }
       .swatch-container-depot {
-        background: #3b82f6;
-        border: 1px solid #bfdbfe;
+        background: #2563eb;
+        border: 1px solid #1d4ed8;
       }
       .swatch-container-terminal {
-        background: rgba(59, 130, 246, 0.2);
-        border: 2px solid #3b82f6;
+        background: rgba(37, 99, 235, 0.14);
+        border: 2px solid #2563eb;
       }
 
       /* Status- og meldingsbjælke */
@@ -744,7 +764,7 @@
         gap: 12px;
         padding: 10px 14px;
         border-radius: var(--radius-md);
-        border: 1px solid var(--border-hairline);
+        border: 1px solid var(--border-strong);
         background: var(--bg-surface);
         font-size: 13px;
         line-height: 1.45;
@@ -754,33 +774,33 @@
       }
 
       .status-banner[data-tone='info'] {
-        background: var(--bg-surface);
-        border-color: var(--border-hairline);
-        color: var(--text-secondary);
+        background: #ffffff;
+        border-color: var(--border-strong);
+        color: #334155;
       }
 
       .status-banner[data-tone='running'] {
-        background: rgba(59, 130, 246, 0.14);
-        border-color: rgba(59, 130, 246, 0.45);
-        color: #bfdbfe;
+        background: #eff6ff;
+        border-color: #93c5fd;
+        color: #1e40af;
       }
 
       .status-banner[data-tone='paused'] {
-        background: rgba(245, 158, 11, 0.14);
-        border-color: rgba(245, 158, 11, 0.45);
-        color: #fde68a;
+        background: #fffbeb;
+        border-color: #fcd34d;
+        color: #92400e;
       }
 
       .status-banner[data-tone='success'] {
-        background: rgba(16, 185, 129, 0.14);
-        border-color: rgba(16, 185, 129, 0.45);
-        color: #a7f3d0;
+        background: #ecfdf5;
+        border-color: #6ee7b7;
+        color: #065f46;
       }
 
       .status-banner[data-tone='error'] {
-        background: rgba(239, 68, 68, 0.15);
-        border-color: rgba(239, 68, 68, 0.48);
-        color: #fecaca;
+        background: #fef2f2;
+        border-color: #fca5a5;
+        color: #991b1b;
       }
 
       .status-text {
@@ -792,7 +812,7 @@
         appearance: none;
         border: none;
         background: var(--accent-emerald);
-        color: #052e16;
+        color: #ffffff;
         font-family: var(--font-sans);
         font-size: 13px;
         font-weight: 700;
@@ -805,11 +825,11 @@
       }
 
       .next-level-btn:hover {
-        background: #34d399;
+        background: #047857;
       }
 
       .next-level-btn:focus-visible {
-        outline: 2px solid #a7f3d0;
+        outline: 2px solid #059669;
         outline-offset: 2px;
       }
 
@@ -849,12 +869,13 @@
         justify-content: center;
         gap: 8px;
         white-space: nowrap;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
       }
 
       .ctrl-btn:hover:not(:disabled) {
-        background: var(--bg-elevated);
-        border-color: #4f607d;
+        background: var(--bg-subtle);
+        border-color: #94a3b8;
       }
 
       .ctrl-btn:active:not(:disabled) {
@@ -867,19 +888,19 @@
       }
 
       .ctrl-btn:disabled {
-        opacity: 0.42;
+        opacity: 0.45;
         cursor: not-allowed;
       }
 
       .ctrl-btn-primary {
-        background: var(--accent-blue-hover);
-        border-color: var(--accent-blue);
+        background: var(--accent-blue);
+        border-color: var(--accent-blue-hover);
         color: #ffffff;
       }
 
       .ctrl-btn-primary:hover:not(:disabled) {
-        background: var(--accent-blue);
-        border-color: #60a5fa;
+        background: var(--accent-blue-hover);
+        border-color: #1e40af;
       }
 
       .ctrl-btn svg {
@@ -1007,10 +1028,10 @@
         <div class="editor-bar">
           <div class="brand-lockup">
             <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-              <rect x="2" y="2" width="24" height="24" rx="6" fill="#0F172A" stroke="#334155" stroke-width="1.4" />
-              <rect x="6" y="9" width="14" height="10" rx="3" fill="#3B82F6" />
+              <rect x="2" y="2" width="24" height="24" rx="6" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.4" />
+              <rect x="6" y="9" width="14" height="10" rx="3" fill="#2563EB" />
               <rect x="8.5" y="11" width="5" height="6" rx="1.2" fill="#0F172A" />
-              <circle cx="20.5" cy="14" r="2.2" fill="#FEF08A" />
+              <circle cx="20.5" cy="14" r="2.2" fill="#F59E0B" />
             </svg>
             <h1 class="brand-title">SporCentral</h1>
           </div>
@@ -1823,8 +1844,8 @@
             ctx.save();
             ctx.scale(dpr, dpr);
 
-            // Kontrolcentralens mørke grundflade
-            ctx.fillStyle = '#12161F';
+            // Lyst sporkorts grundflade
+            ctx.fillStyle = '#E2E8F0';
             ctx.fillRect(0, 0, cssWidth, cssHeight);
 
             const variant = engine.getVariant();
@@ -1845,18 +1866,18 @@
               const gy = variant.ghostObstacle.y * tileSize;
               const inset = Math.max(4, Math.round(tileSize * 0.14));
               ctx.save();
-              ctx.strokeStyle = 'rgba(249, 115, 22, 0.55)';
-              ctx.lineWidth = 1.8;
+              ctx.strokeStyle = 'rgba(234, 88, 12, 0.72)';
+              ctx.lineWidth = 1.9;
               ctx.setLineDash([4, 4]);
               this.roundRect(ctx, gx + inset, gy + inset, tileSize - inset * 2, tileSize - inset * 2, 4);
               ctx.stroke();
               ctx.restore();
             }
 
-            // 3. Diskret lysende sporsporing (besøgt rute i kontrolcentralen)
+            // 3. Diskret blå sporsporing (besøgt rute på sporkortet)
             if (engine.trail.length > 1) {
               ctx.save();
-              ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+              ctx.strokeStyle = 'rgba(37, 99, 235, 0.28)';
               ctx.lineWidth = Math.max(3, tileSize * 0.09);
               ctx.lineCap = 'round';
               ctx.lineJoin = 'round';
@@ -1875,8 +1896,8 @@
             const sx = (variant.start.x + 0.5) * tileSize;
             const sy = (variant.start.y + 0.5) * tileSize;
             ctx.save();
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.38)';
-            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = 'rgba(71, 85, 105, 0.42)';
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.arc(sx, sy, tileSize * 0.15, 0, Math.PI * 2);
             ctx.stroke();
@@ -1888,8 +1909,8 @@
               const cx = (fault.x + 0.5) * tileSize;
               const cy = (fault.y + 0.5) * tileSize;
               ctx.save();
-              ctx.strokeStyle = '#EF4444';
-              ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+              ctx.strokeStyle = '#DC2626';
+              ctx.fillStyle = 'rgba(220, 38, 38, 0.22)';
               ctx.lineWidth = 2.5;
               ctx.beginPath();
               ctx.arc(cx, cy, tileSize * 0.41, 0, Math.PI * 2);
@@ -1923,22 +1944,22 @@
 
           drawTile(ctx, tile, gx, gy, px, py, size, engine) {
             if (tile === '#') {
-              // Mørkt spærret område uden for sporet
-              ctx.fillStyle = '#151A25';
+              // Spærret terræn uden for sporet (lys arkitektonisk skifergrå)
+              ctx.fillStyle = '#D8E0EA';
               ctx.fillRect(px, py, size, size);
-              ctx.fillStyle = '#19202E';
+              ctx.fillStyle = '#E2E8F0';
               ctx.fillRect(px + 2, py + 2, size - 4, size - 4);
-              ctx.strokeStyle = '#202838';
+              ctx.strokeStyle = '#CBD5E1';
               ctx.lineWidth = 1;
               ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
               return;
             }
 
             if (tile === 'X') {
-              // Vand / uden for spor (mørkeblå vandflade med skarpe bølgelinjer)
-              ctx.fillStyle = '#0A192D';
+              // Vand / uden for spor (klar lyseblå vandflade med tydelige bølgelinjer)
+              ctx.fillStyle = '#BAE6FD';
               ctx.fillRect(px, py, size, size);
-              ctx.strokeStyle = 'rgba(56, 189, 248, 0.17)';
+              ctx.strokeStyle = 'rgba(2, 132, 199, 0.36)';
               ctx.lineWidth = Math.max(1.2, size * 0.045);
               ctx.lineCap = 'round';
               const w1y = py + size * 0.34;
@@ -1950,16 +1971,16 @@
               ctx.quadraticCurveTo(px + size * 0.62, w2y - size * 0.06, px + size * 0.84, w2y);
               ctx.stroke();
 
-              ctx.strokeStyle = '#102440';
+              ctx.strokeStyle = '#7DD3FC';
               ctx.lineWidth = 1;
               ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
               return;
             }
 
-            // Alle øvrige felter har jernbaneskærver + jernbanespor (skinner med sveller)
-            ctx.fillStyle = '#1D2432';
+            // Alle øvrige felter har lyse jernbaneskærver + tydelige mørke stålskinner
+            ctx.fillStyle = '#F8FAFC';
             ctx.fillRect(px, py, size, size);
-            ctx.strokeStyle = '#273145';
+            ctx.strokeStyle = '#E2E8F0';
             ctx.lineWidth = 1;
             ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
 
@@ -1980,10 +2001,10 @@
 
               ctx.save();
               this.roundRect(ctx, bx, by, bw, bh, 4);
-              ctx.fillStyle = '#EA580C';
+              ctx.fillStyle = '#F97316';
               ctx.fill();
               ctx.clip();
-              ctx.strokeStyle = '#111827';
+              ctx.strokeStyle = '#1E293B';
               ctx.lineWidth = Math.max(3, size * 0.13);
               for (let off = -size; off < size * 2; off += Math.max(9, size * 0.3)) {
                 ctx.beginPath();
@@ -1993,8 +2014,8 @@
               }
               ctx.restore();
 
-              ctx.strokeStyle = '#FDBA74';
-              ctx.lineWidth = 1.4;
+              ctx.strokeStyle = '#9A3412';
+              ctx.lineWidth = 1.5;
               this.roundRect(ctx, bx, by, bw, bh, 4);
               ctx.stroke();
               return;
@@ -2013,7 +2034,7 @@
                 ctx.fillStyle = '#DC2626';
                 ctx.fill();
                 ctx.clip();
-                ctx.strokeStyle = '#F8FAFC';
+                ctx.strokeStyle = '#FFFFFF';
                 ctx.lineWidth = Math.max(3, size * 0.11);
                 for (let off = -size; off < size * 2; off += Math.max(8, size * 0.28)) {
                   ctx.beginPath();
@@ -2029,7 +2050,7 @@
                 ctx.stroke();
 
                 // Rødt stopsignal-lys øverst ved bommen
-                ctx.fillStyle = '#111827';
+                ctx.fillStyle = '#0F172A';
                 ctx.beginPath();
                 ctx.arc(cx, py + size * 0.18, size * 0.14, 0, Math.PI * 2);
                 ctx.fill();
@@ -2041,12 +2062,12 @@
                 // Åben bom: grønne kantmarkeringer + grønt kør-signal
                 ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
                 ctx.fillRect(px + 2, py + 2, size - 4, size - 4);
-                ctx.fillStyle = '#10B981';
+                ctx.fillStyle = '#059669';
                 const jamb = Math.max(4, Math.round(size * 0.12));
                 ctx.fillRect(px + 2, py + 2, size - 4, jamb);
                 ctx.fillRect(px + 2, py + size - jamb - 2, size - 4, jamb);
                 // Grønt signallys
-                ctx.fillStyle = '#34D399';
+                ctx.fillStyle = '#6EE7B7';
                 ctx.beginPath();
                 ctx.arc(cx, py + jamb * 0.5 + 2, Math.max(2.5, size * 0.06), 0, Math.PI * 2);
                 ctx.fill();
@@ -2057,10 +2078,10 @@
             if (tile === 'G') {
               // Endestation / Godsterminal (grøn perronramme over skinnerne)
               ctx.save();
-              ctx.fillStyle = 'rgba(16, 185, 129, 0.24)';
+              ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
               this.roundRect(ctx, px + inset, py + inset, inner, inner, 6);
               ctx.fill();
-              ctx.strokeStyle = '#10B981';
+              ctx.strokeStyle = '#059669';
               ctx.lineWidth = Math.max(2.2, size * 0.065);
               this.roundRect(ctx, px + inset, py + inset, inner, inner, 6);
               ctx.stroke();
@@ -2071,31 +2092,31 @@
               ctx.beginPath();
               ctx.arc(cx, cy, r, 0, Math.PI * 2);
               ctx.fill();
-              ctx.strokeStyle = '#ECFDF5';
+              ctx.strokeStyle = '#FFFFFF';
               ctx.lineWidth = Math.max(1.8, size * 0.05);
               ctx.stroke();
 
-              ctx.fillStyle = '#ECFDF5';
+              ctx.fillStyle = '#FFFFFF';
               ctx.beginPath();
               ctx.arc(cx, cy, r * 0.36, 0, Math.PI * 2);
               ctx.fill();
               ctx.restore();
             } else if (tile === 'B') {
               // Blåt sporskiftesignal (skift spor venstre)
-              ctx.fillStyle = 'rgba(37, 99, 235, 0.88)';
+              ctx.fillStyle = '#2563EB';
               this.roundRect(ctx, px + inset + 2, py + inset + 2, inner - 4, inner - 4, 6);
               ctx.fill();
-              ctx.strokeStyle = '#93C5FD';
-              ctx.lineWidth = 1.2;
+              ctx.strokeStyle = '#1D4ED8';
+              ctx.lineWidth = 1.4;
               ctx.stroke();
               this.drawTurnGlyph(ctx, cx, cy, size * 0.19, 'left', '#FFFFFF');
             } else if (tile === 'Y') {
               // Gult sporskiftesignal (skift spor højre)
-              ctx.fillStyle = 'rgba(245, 158, 11, 0.92)';
+              ctx.fillStyle = '#F59E0B';
               this.roundRect(ctx, px + inset + 2, py + inset + 2, inner - 4, inner - 4, 6);
               ctx.fill();
-              ctx.strokeStyle = '#FDE68A';
-              ctx.lineWidth = 1.2;
+              ctx.strokeStyle = '#B45309';
+              ctx.lineWidth = 1.4;
               ctx.stroke();
               this.drawTurnGlyph(ctx, cx, cy, size * 0.19, 'right', '#0F172A');
             } else if (tile === 'K' && engine.hasUncollectedKeyAt(gx, gy)) {
@@ -2105,16 +2126,16 @@
               // Postpakke / passager-delmål på ruten
               this.drawParcelIcon(ctx, cx, cy, size * 0.28);
             } else if (tile === 'c') {
-              // Kul-depot (afhentning: kulbunke + op-pil i #64748b)
+              // Kul-depot (afhentning: kulbunke + op-pil)
               this.drawCargoStation(ctx, px, py, size, 'coal', 'depot');
             } else if (tile === 'C') {
-              // Kul-terminal (aflevering: målramme + ned-pil i #64748b)
+              // Kul-terminal (aflevering: målramme + ned-pil)
               this.drawCargoStation(ctx, px, py, size, 'coal', 'terminal');
             } else if (tile === 't') {
-              // Container-depot (afhentning: blå container + op-pil i #3b82f6)
+              // Container-depot (afhentning: blå container + op-pil)
               this.drawCargoStation(ctx, px, py, size, 'container', 'depot');
             } else if (tile === 'T') {
-              // Container-terminal (aflevering: blå målramme + ned-pil i #3b82f6)
+              // Container-terminal (aflevering: blå målramme + ned-pil)
               this.drawCargoStation(ctx, px, py, size, 'container', 'terminal');
             }
           }
@@ -2138,8 +2159,8 @@
 
             ctx.save();
 
-            // 1. Sveller (mørkegrå/varme sveller på tværs af sporet)
-            ctx.fillStyle = '#38455C';
+            // 1. Sveller (varme gråbrune træsveller på tværs af sporet)
+            ctx.fillStyle = '#B5ADA3';
             if (hasHoriz) {
               const xStart = w ? px : cx - size * 0.12;
               const xEnd = e ? px + size : cx + size * 0.12;
@@ -2157,8 +2178,8 @@
               }
             }
 
-            // 2. Stålskinner (skarpe lysegrå skinner med høj kontrast mod det mørke sporkort)
-            ctx.strokeStyle = '#94A3B8';
+            // 2. Stålskinner (skarpe mørke stålskinner med høj kontrast mod det lyse sporkort)
+            ctx.strokeStyle = '#475569';
             ctx.lineWidth = railWidth;
             ctx.lineCap = 'square';
 
@@ -2197,7 +2218,7 @@
 
             // Hvis feltet er et sporskifte/hjørne, luk skinnernes midterkryds pænt
             if ((n || s) && (e || w)) {
-              ctx.strokeStyle = '#CBD5E1';
+              ctx.strokeStyle = '#334155';
               ctx.lineWidth = railWidth * 0.9;
               ctx.strokeRect(cx - gauge, cy - gauge, gauge * 2, gauge * 2);
             }
@@ -2228,7 +2249,7 @@
               ctx.stroke();
             }
 
-            ctx.strokeStyle = '#FEF08A';
+            ctx.strokeStyle = '#92400E';
             ctx.lineWidth = 1.6;
             this.roundRect(ctx, x, y, w, h, 4);
             ctx.stroke();
@@ -2246,14 +2267,14 @@
             this.roundRect(ctx, x, y, s, s, 4);
             ctx.fill();
 
-            // Hvidt/lyst pakkebånd på kryds
-            ctx.fillStyle = '#E0F2FE';
+            // Hvidt pakkebånd på kryds
+            ctx.fillStyle = '#FFFFFF';
             const band = Math.max(3, s * 0.2);
             ctx.fillRect(cx - band / 2, y + 1, band, s - 2);
             ctx.fillRect(x + 1, cy - band / 2, s - 2, band);
 
             ctx.strokeStyle = '#0E7490';
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 1.6;
             this.roundRect(ctx, x, y, s, s, 4);
             ctx.stroke();
             ctx.restore();
@@ -2312,9 +2333,8 @@
             const inset = Math.max(3, Math.round(size * 0.08));
             const inner = size - inset * 2;
             const isCoal = cargoType === 'coal';
-            const accent = isCoal ? '#64748B' : '#3B82F6';
-            const borderBright = isCoal ? '#CBD5E1' : '#93C5FD';
-            const fillTint = isCoal ? 'rgba(100, 116, 139, 0.28)' : 'rgba(59, 130, 246, 0.24)';
+            const accent = isCoal ? '#475569' : '#2563EB';
+            const fillTint = isCoal ? 'rgba(71, 85, 105, 0.14)' : 'rgba(37, 99, 235, 0.13)';
 
             ctx.save();
             if (kind === 'terminal') {
@@ -2322,27 +2342,26 @@
               ctx.fillStyle = fillTint;
               this.roundRect(ctx, px + inset, py + inset, inner, inner, 6);
               ctx.fill();
-              ctx.strokeStyle = isCoal ? '#94A3B8' : '#3B82F6';
+              ctx.strokeStyle = accent;
               ctx.lineWidth = Math.max(2.2, size * 0.068);
               this.roundRect(ctx, px + inset, py + inset, inner, inner, 6);
               ctx.stroke();
 
-              // Hjørne-indikatorer for terminal-zone
-              ctx.fillStyle = borderBright;
+              // Center-badge for terminal-zone
               const badgeR = Math.max(5.5, size * 0.16);
               ctx.beginPath();
               ctx.arc(cx, cy + size * 0.04, badgeR, 0, Math.PI * 2);
               ctx.fillStyle = isCoal ? '#334155' : '#1D4ED8';
               ctx.fill();
-              ctx.strokeStyle = borderBright;
-              ctx.lineWidth = 1.4;
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 1.5;
               ctx.stroke();
 
               // Ned-pil (aflevering)
-              this.drawVerticalArrow(ctx, cx, cy + size * 0.04, size * 0.14, 'down', '#F8FAFC');
+              this.drawVerticalArrow(ctx, cx, cy + size * 0.04, size * 0.14, 'down', '#FFFFFF');
             } else {
-              // Depot (afhentning): godssymbol (kulbunke eller blå container) + op-pil
-              ctx.fillStyle = isCoal ? 'rgba(30, 41, 59, 0.92)' : 'rgba(23, 37, 84, 0.9)';
+              // Depot (afhentning): lys afhentningsplade + godssymbol + op-pil
+              ctx.fillStyle = isCoal ? '#E2E8F0' : '#DBEAFE';
               this.roundRect(ctx, px + inset, py + inset, inner, inner, 6);
               ctx.fill();
               ctx.strokeStyle = accent;
@@ -2353,17 +2372,17 @@
               if (isCoal) {
                 // Kulbunke (mørkegrå/sort krystallinsk bunke)
                 const baseW = inner * 0.66;
-                const baseY = cy + inner * 0.26;
+                const baseY = cy + inner * 0.28;
                 ctx.fillStyle = '#334155';
                 ctx.beginPath();
                 ctx.moveTo(cx - baseW / 2, baseY);
-                ctx.lineTo(cx - baseW * 0.28, cy - inner * 0.08);
-                ctx.lineTo(cx, cy - inner * 0.2);
-                ctx.lineTo(cx + baseW * 0.3, cy - inner * 0.06);
+                ctx.lineTo(cx - baseW * 0.28, cy - inner * 0.06);
+                ctx.lineTo(cx, cy - inner * 0.18);
+                ctx.lineTo(cx + baseW * 0.3, cy - inner * 0.04);
                 ctx.lineTo(cx + baseW / 2, baseY);
                 ctx.closePath();
                 ctx.fill();
-                ctx.strokeStyle = '#94A3B8';
+                ctx.strokeStyle = '#0F172A';
                 ctx.lineWidth = 1.2;
                 ctx.stroke();
 
@@ -2378,8 +2397,8 @@
                 const cw = inner * 0.66;
                 const ch = inner * 0.44;
                 const rx = cx - cw / 2;
-                const ry = cy - ch / 2 + inner * 0.08;
-                ctx.fillStyle = '#3B82F6';
+                const ry = cy - ch / 2 + inner * 0.1;
+                ctx.fillStyle = '#2563EB';
                 this.roundRect(ctx, rx, ry, cw, ch, 3);
                 ctx.fill();
                 ctx.strokeStyle = '#1E3A8A';
@@ -2391,14 +2410,21 @@
                   ctx.lineTo(gxLine, ry + ch - 2);
                   ctx.stroke();
                 }
-                ctx.strokeStyle = '#BFDBFE';
+                ctx.strokeStyle = '#1E40AF';
                 ctx.lineWidth = 1.2;
                 this.roundRect(ctx, rx, ry, cw, ch, 3);
                 ctx.stroke();
               }
 
               // Op-pil øverst i depotet (afhentning)
-              this.drawVerticalArrow(ctx, cx, py + inset + inner * 0.2, size * 0.11, 'up', borderBright);
+              this.drawVerticalArrow(
+                ctx,
+                cx,
+                py + inset + inner * 0.2,
+                size * 0.11,
+                'up',
+                isCoal ? '#1E293B' : '#1D4ED8'
+              );
             }
             ctx.restore();
           }
@@ -2433,7 +2459,7 @@
 
             ctx.save();
             // Koblingsstang mellem godsvogn og lokomotiv
-            ctx.strokeStyle = '#94A3B8';
+            ctx.strokeStyle = '#475569';
             ctx.lineWidth = Math.max(2.5, tileSize * 0.08);
             ctx.beginPath();
             ctx.moveTo(wx, wy);
@@ -2446,22 +2472,22 @@
             const w = tileSize * 0.66;
             const h = tileSize * 0.48;
 
-            ctx.fillStyle = '#0F172A';
+            ctx.fillStyle = '#1E293B';
             this.roundRect(ctx, -w / 2, -h / 2, w, h, 4);
             ctx.fill();
-            ctx.strokeStyle = cargoType === 'container' ? '#93C5FD' : '#CBD5E1';
-            ctx.lineWidth = 1.4;
+            ctx.strokeStyle = '#0F172A';
+            ctx.lineWidth = 1.5;
             ctx.stroke();
 
             const cw = w * 0.8;
             const ch = h * 0.74;
 
             if (cargoType === 'coal') {
-              // Kulvogn: mørkegrå/sort kulbunke i stålramme (#64748b)
+              // Kulvogn: mørkegrå/sort kulbunke i stålramme
               ctx.fillStyle = '#475569';
               this.roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 2.5);
               ctx.fill();
-              ctx.fillStyle = '#1E293B';
+              ctx.fillStyle = '#0F172A';
               ctx.beginPath();
               ctx.ellipse(-cw * 0.16, 0, cw * 0.22, ch * 0.36, 0, 0, Math.PI * 2);
               ctx.ellipse(cw * 0.15, -ch * 0.06, cw * 0.24, ch * 0.34, 0, 0, Math.PI * 2);
@@ -2472,8 +2498,8 @@
               ctx.arc(cw * 0.14, ch * 0.06, Math.max(1.4, tileSize * 0.032), 0, Math.PI * 2);
               ctx.fill();
             } else if (cargoType === 'container') {
-              // Containervogn: klar blå container med ribber (#3b82f6)
-              ctx.fillStyle = '#3B82F6';
+              // Containervogn: klar blå container med ribber
+              ctx.fillStyle = '#2563EB';
               this.roundRect(ctx, -cw / 2, -ch / 2, cw, ch, 2.5);
               ctx.fill();
               ctx.strokeStyle = '#1E3A8A';
@@ -2516,11 +2542,11 @@
             ctx.translate(cx, cy);
             ctx.rotate(angle);
 
-            // 1. Frontlygte-lyskegle fremad langs sporet (gør retningen 100% tydelig)
+            // 1. Gylden frontlygte-lyskegle fremad langs sporet (tydelig på lyst kort)
             if (!hasFault) {
               const cone = ctx.createLinearGradient(halfL, 0, halfL + tileSize * 0.72, 0);
-              cone.addColorStop(0, 'rgba(254, 240, 138, 0.36)');
-              cone.addColorStop(1, 'rgba(254, 240, 138, 0)');
+              cone.addColorStop(0, 'rgba(245, 158, 11, 0.36)');
+              cone.addColorStop(1, 'rgba(245, 158, 11, 0)');
               ctx.fillStyle = cone;
               ctx.beginPath();
               ctx.moveTo(halfL - 1, -halfW * 0.42);
@@ -2531,28 +2557,28 @@
               ctx.fill();
             }
 
-            // 2. Lokomotivets hovedkarosseri (top-down)
+            // 2. Lokomotivets hovedkarosseri (top-down med skarp mørk kontur)
             ctx.fillStyle = hasFault ? '#DC2626' : '#2563EB';
             this.roundRect(ctx, -halfL, -halfW, len, wid, 5);
             ctx.fill();
-            ctx.strokeStyle = isWin ? '#A7F3D0' : '#F8FAFC';
+            ctx.strokeStyle = isWin ? '#059669' : '#0F172A';
             ctx.lineWidth = Math.max(1.8, tileSize * 0.048);
             ctx.stroke();
 
-            // 3. Forende / motorhjelm-stribe og forrude
+            // 3. Forende / forrude
             ctx.fillStyle = '#0F172A';
             this.roundRect(ctx, halfL * 0.1, -halfW * 0.68, len * 0.22, wid * 0.68, 2);
             ctx.fill();
 
             // 4. Førerhus-tag med tydelig gods-indikator i godsets farve
             let roofFill = '#1E293B';
-            let roofStroke = '#64748B';
+            let roofStroke = '#94A3B8';
             if (cargoType === 'coal') {
               roofFill = '#475569';
-              roofStroke = '#E2E8F0';
+              roofStroke = '#FFFFFF';
             } else if (cargoType === 'container') {
               roofFill = '#3B82F6';
-              roofStroke = '#BFDBFE';
+              roofStroke = '#FFFFFF';
             } else if (cargoType === 'generic') {
               roofFill = '#F59E0B';
               roofStroke = '#FEF08A';
@@ -2564,11 +2590,17 @@
             ctx.lineWidth = 1.2;
             ctx.stroke();
 
-            // 5. Tydelig varmhvid frontlygte på næsen af lokomotivet
-            ctx.fillStyle = hasFault ? '#FCA5A5' : '#FEF08A';
+            // 5. Tydelig gylden frontlygte på næsen af lokomotivet
+            ctx.fillStyle = hasFault ? '#FCA5A5' : '#F59E0B';
             ctx.beginPath();
-            ctx.arc(halfL - 1.5, 0, Math.max(2.6, tileSize * 0.085), 0, Math.PI * 2);
+            ctx.arc(halfL - 1.5, 0, Math.max(2.8, tileSize * 0.092), 0, Math.PI * 2);
             ctx.fill();
+            if (!hasFault) {
+              ctx.fillStyle = '#FEF9C3';
+              ctx.beginPath();
+              ctx.arc(halfL - 1.5, 0, Math.max(1.5, tileSize * 0.048), 0, Math.PI * 2);
+              ctx.fill();
+            }
 
             ctx.restore();
           }
@@ -4166,14 +4198,14 @@
                 },
               },
               componentStyles: {
-                workspaceBackgroundColour: '#141923',
-                toolboxBackgroundColour: '#1A202D',
-                toolboxForegroundColour: '#E2E8F0',
-                flyoutBackgroundColour: '#1F2636',
-                flyoutForegroundColour: '#E2E8F0',
-                flyoutOpacity: 0.97,
-                scrollbarColour: '#334155',
-                insertionMarkerColour: '#3B82F6',
+                workspaceBackgroundColour: '#F8FAFC',
+                toolboxBackgroundColour: '#FFFFFF',
+                toolboxForegroundColour: '#1E293B',
+                flyoutBackgroundColour: '#F1F5F9',
+                flyoutForegroundColour: '#1E293B',
+                flyoutOpacity: 0.98,
+                scrollbarColour: '#CBD5E1',
+                insertionMarkerColour: '#2563EB',
                 insertionMarkerOpacity: 0.45,
               },
               fontStyle: {
@@ -4190,7 +4222,7 @@
               grid: {
                 spacing: 24,
                 length: 2,
-                colour: '#283347',
+                colour: '#CBD5E1',
                 snap: true,
               },
               zoom: {
